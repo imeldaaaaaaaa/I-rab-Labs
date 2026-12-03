@@ -8,14 +8,14 @@ import { lessonGroups,learningQuestions,positions,blank,getFoundationStage,grade
 import { useLearningProgress } from '@/lib/use-learning-progress';
 import StaffPanel from './components/StaffPanel';
 import FeedbackForm from './components/FeedbackForm';
+import SnakesAndLadders from './components/SnakesAndLadders';
 import { supabase } from '@/lib/supabase/client';
 import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 
 type Role = 'Siswa' | 'Guru' | 'Admin';
 type User = { id:string; name:string; role:Role; email:string };
 type TeacherApplicationSummary = { id:string; status:'pending'|'processing'|'approved'|'rejected'; created_at:string; reviewed_at?:string|null };
-type MiniGameMode = 'position'|'state'|'mixed';
-type MiniGameQuestion = { token:string; sentence:string; translation:string; topic:string; correct:string; options:string[]; explanation:string; fullIrab:string; hint:string; prompt:string; mode:'position'|'state' };
+type GameSound = 'dice'|'correct'|'wrong'|'ladder'|'snake'|'win'|'turn';
 function Icon({children}:{children:ReactNode}) { return <span className="icon" aria-hidden="true">{children}</span>; }
 export default function Home(){
  const [selectedTopic,setSelectedTopic]=useState(lessonGroups[0].topics[0]);
@@ -31,15 +31,7 @@ export default function Home(){
  const audioContextRef=useRef<AudioContext|null>(null);
  const musicNodesRef=useRef<OscillatorNode[]>([]);
  const musicIntervalRef=useRef<number|null>(null);
- const [miniGameMode,setMiniGameMode]=useState<MiniGameMode>('position');
- const [miniGameQuestions,setMiniGameQuestions]=useState<MiniGameQuestion[]>([]);
- const [miniGameIndex,setMiniGameIndex]=useState(0);
- const [miniGameScore,setMiniGameScore]=useState(0);
- const [miniGameAnswered,setMiniGameAnswered]=useState(false);
- const [miniGameWasCorrect,setMiniGameWasCorrect]=useState(false);
- const [miniGameSelectedAnswer,setMiniGameSelectedAnswer]=useState<string|null>(null);
- const [miniGameTimeLeft,setMiniGameTimeLeft]=useState(15);
- const [miniGameFinished,setMiniGameFinished]=useState(false);
+ const musicMasterRef=useRef<GainNode|null>(null);
  const [teacherForm,setTeacherForm]=useState({fullName:'',email:'',institution:'',experience:'',motivation:'',website:''}); const [teacherFormBusy,setTeacherFormBusy]=useState(false); const [teacherFormMessage,setTeacherFormMessage]=useState(''); const [teacherApplication,setTeacherApplication]=useState<TeacherApplicationSummary|null>(null); const [teacherApplicationLoading,setTeacherApplicationLoading]=useState(false);
  useEffect(()=>{
   if(!supabase)return;
@@ -102,7 +94,6 @@ export default function Home(){
  const mapHousePositions=[{left:'10%',top:'69%'},{left:'30%',top:'43%'},{left:'52%',top:'68%'},{left:'72%',top:'34%'},{left:'89%',top:'59%'}];
  const selectedGroup=selectedRegion===null?null:lessonGroups[selectedRegion];
  const savedRecord=records[key];const correctAnswer=expectedAnswer(exercise,activeIndex);
- const activeMiniGameQuestion=miniGameQuestions[miniGameIndex];
  function getAudioContext(){
   if(typeof window==='undefined')return null;
   if(!audioContextRef.current)audioContextRef.current=new window.AudioContext();
@@ -111,25 +102,52 @@ export default function Home(){
  function stopAmbientMusic(){
   if(typeof window!=='undefined'&&musicIntervalRef.current!==null)window.clearInterval(musicIntervalRef.current);
   musicIntervalRef.current=null;
+  const context=audioContextRef.current;
+  if(context&&musicMasterRef.current){
+   try{musicMasterRef.current.gain.cancelScheduledValues(context.currentTime);musicMasterRef.current.gain.setTargetAtTime(0,context.currentTime,.045);}catch{}
+  }
   musicNodesRef.current.forEach(node=>{try{node.stop();}catch{}});
   musicNodesRef.current=[];
+  musicMasterRef.current=null;
  }
  function startAmbientMusic(context:AudioContext){
   stopAmbientMusic();
-  const master=context.createGain();master.gain.value=.075;master.connect(context.destination);
-  [130.81,164.81,196].forEach((frequency,index)=>{
+  const master=context.createGain();
+  master.gain.setValueAtTime(0,context.currentTime);
+  master.gain.linearRampToValueAtTime(.45,context.currentTime+1.4);
+  master.connect(context.destination);
+  musicMasterRef.current=master;
+
+  const chordProgression=[[130.81,164.81,196],[110,146.83,174.61],[116.54,146.83,174.61],[98,130.81,164.81]];
+  const drones=chordProgression[0].map((frequency,index)=>{
    const oscillator=context.createOscillator();const volume=context.createGain();
    oscillator.type=index===1?'triangle':'sine';oscillator.frequency.value=frequency;
-   volume.gain.value=index===0?.055:.035;oscillator.connect(volume);volume.connect(master);oscillator.start();musicNodesRef.current.push(oscillator);
+   volume.gain.value=[.11,.065,.045][index];oscillator.connect(volume);volume.connect(master);oscillator.start();musicNodesRef.current.push(oscillator);return oscillator;
   });
-  const melody=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46];let noteIndex=0;
-  const playAmbientNote=()=>{
-   const now=context.currentTime;const oscillator=context.createOscillator();const volume=context.createGain();
-   oscillator.type='sine';oscillator.frequency.value=melody[noteIndex%melody.length];
-   volume.gain.setValueAtTime(.0001,now);volume.gain.exponentialRampToValueAtTime(.12,now+.18);volume.gain.exponentialRampToValueAtTime(.0001,now+1.65);
-   oscillator.connect(volume);volume.connect(master);oscillator.start(now);oscillator.stop(now+1.7);noteIndex++;
+  const scale=[261.63,293.66,349.23,392,440,523.25,587.33,698.46];
+  const pattern=[0,2,4,3,1,4,5,2];let beat=0;let chordIndex=0;
+  const playAmbientNote=(frequency:number,duration:number,volumeValue:number,wave:OscillatorType='sine')=>{
+   const now=context.currentTime;const oscillator=context.createOscillator();const filter=context.createBiquadFilter();const volume=context.createGain();
+   oscillator.type=wave;oscillator.frequency.value=frequency;filter.type='lowpass';filter.frequency.value=1750;
+   volume.gain.setValueAtTime(.0001,now);volume.gain.exponentialRampToValueAtTime(volumeValue,now+.11);volume.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   oscillator.connect(filter);filter.connect(volume);volume.connect(master);oscillator.start(now);oscillator.stop(now+duration+.05);
   };
-  playAmbientNote();musicIntervalRef.current=window.setInterval(playAmbientNote,2300);
+  const playAmbientBeat=()=>{
+   const now=context.currentTime;
+   if(beat%8===0){
+    chordIndex=(chordIndex+1)%chordProgression.length;
+    drones.forEach((oscillator,index)=>oscillator.frequency.setTargetAtTime(chordProgression[chordIndex][index],now,.9));
+   }
+   if(beat%7!==5){
+    const variation=Math.random()<.24?1:0;
+    const noteIndex=(pattern[beat%pattern.length]+variation)%scale.length;
+    playAmbientNote(scale[noteIndex],beat%4===0?1.35:.95,beat%4===0?.043:.031,'sine');
+   }
+   if(beat%4===2)playAmbientNote(scale[(pattern[(beat+3)%pattern.length]+2)%scale.length]/2,1.25,.018,'triangle');
+   if(beat%8===6)playAmbientNote(scale[6],1.55,.021,'sine');
+   beat+=1;
+  };
+  playAmbientBeat();musicIntervalRef.current=window.setInterval(playAmbientBeat,820);
  }
  function playTone(frequency:number,duration:number,wave:OscillatorType='sine',volume=.045,delay=0){
   if(!soundEnabled)return;const context=getAudioContext();if(!context)return;
@@ -144,6 +162,15 @@ export default function Home(){
   if(correct){playTone(659.25,.2,'sine',.045);playTone(783.99,.23,'sine',.04,.12);playTone(987.77,.3,'sine',.035,.25);}
   else{playTone(246.94,.22,'triangle',.045);playTone(196,.3,'triangle',.04,.13);}
  }
+ function playGameSound(sound:GameSound){
+  if(sound==='correct'){playFeedbackSound(true);return;}
+  if(sound==='wrong'){playFeedbackSound(false);return;}
+  if(sound==='dice'){[330,440,554,660].forEach((frequency,index)=>playTone(frequency,.075,'triangle',.035,index*.065));return;}
+  if(sound==='ladder'){[523.25,659.25,783.99,987.77].forEach((frequency,index)=>playTone(frequency,.19,'sine',.04,index*.1));return;}
+  if(sound==='snake'){[493.88,392,293.66,220,164.81].forEach((frequency,index)=>playTone(frequency,.2,'triangle',.04,index*.095));return;}
+  if(sound==='win'){[523.25,659.25,783.99,1046.5,1318.5].forEach((frequency,index)=>playTone(frequency,.28,'sine',.045,index*.13));return;}
+  playTone(392,.13,'sine',.025);
+ }
  function toggleSound(){
   const context=getAudioContext();if(!context)return;
   if(soundEnabled){stopAmbientMusic();setSoundEnabled(false);}
@@ -151,38 +178,10 @@ export default function Home(){
  }
  useEffect(()=>()=>{
   if(typeof window!=='undefined'&&musicIntervalRef.current!==null)window.clearInterval(musicIntervalRef.current);
+  if(audioContextRef.current&&musicMasterRef.current){try{musicMasterRef.current.gain.setValueAtTime(0,audioContextRef.current.currentTime);}catch{}}
   musicNodesRef.current.forEach(node=>{try{node.stop();}catch{}});musicNodesRef.current=[];
   if(audioContextRef.current)void audioContextRef.current.close();
  },[]);
- function shuffleItems<T,>(items:T[]):T[]{
-  const shuffled=[...items];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;
- }
- function startMiniGame(mode:MiniGameMode){
-  const pool=learningQuestions.flatMap(question=>question.words.map((item,index)=>{
-   const expected=expectedAnswer(question,index);const selectedMode: 'position'|'state'=mode==='mixed'?(Math.random()<.5?'position':'state'):mode;
-   const correct=selectedMode==='position'?expected.position:expected.state;const choices=selectedMode==='position'?positions:caseStates;
-   const options=shuffleItems([correct,...shuffleItems(choices.filter(choice=>choice!==correct)).slice(0,3)]);
-   return {token:item.token,sentence:question.sentence,translation:question.translation,topic:question.topic,correct,options,explanation:item.explanation,fullIrab:item.fullIrab,hint:item.hint||'Perhatikan hubungan kata dengan unsur lain dalam kalimat.',prompt:selectedMode==='position'?'Apa kedudukan nahwu kata ini?':'Bagaimana status i‘rab kata ini?',mode:selectedMode};
-  }));
-  setMiniGameMode(mode);setMiniGameQuestions(shuffleItems(pool).slice(0,10));setMiniGameIndex(0);setMiniGameScore(0);setMiniGameAnswered(false);setMiniGameWasCorrect(false);setMiniGameSelectedAnswer(null);setMiniGameTimeLeft(15);setMiniGameFinished(false);setActiveTab('Mini Games');
- }
- function answerMiniGame(answer:string){
-  if(miniGameAnswered||!activeMiniGameQuestion)return;
-  const correct=answer===activeMiniGameQuestion.correct;setMiniGameSelectedAnswer(answer);setMiniGameWasCorrect(correct);setMiniGameAnswered(true);if(correct)setMiniGameScore(score=>score+10);playFeedbackSound(correct);
- }
- function nextMiniGameQuestion(){
-  if(miniGameIndex>=miniGameQuestions.length-1){setMiniGameFinished(true);return;}
-  setMiniGameIndex(index=>index+1);setMiniGameAnswered(false);setMiniGameWasCorrect(false);setMiniGameSelectedAnswer(null);setMiniGameTimeLeft(15);
- }
- function leaveMiniGame(){setMiniGameQuestions([]);setMiniGameIndex(0);setMiniGameScore(0);setMiniGameAnswered(false);setMiniGameFinished(false);setActiveTab('Latihan');}
- useEffect(()=>{
-  if(activeTab!=='Mini Games'||!miniGameQuestions.length||miniGameFinished||miniGameAnswered)return;
-  const timer=window.setInterval(()=>setMiniGameTimeLeft(time=>Math.max(0,time-1)),1000);
-  return()=>window.clearInterval(timer);
- },[activeTab,miniGameQuestions.length,miniGameIndex,miniGameFinished,miniGameAnswered]);
- useEffect(()=>{
-  if(activeTab==='Mini Games'&&miniGameQuestions.length&&!miniGameFinished&&!miniGameAnswered&&miniGameTimeLeft===0){setMiniGameAnswered(true);setMiniGameWasCorrect(false);setMiniGameSelectedAnswer(null);playFeedbackSound(false);}
- },[activeTab,miniGameTimeLeft,miniGameQuestions.length,miniGameFinished,miniGameAnswered,playFeedbackSound]);
  function chooseExercise(e:Exercise,review=false){setSelectedTopic(e.topic);setExerciseId(e.id);setWordIndex(0);setChecked(false);setHint(false);setReviewing(review&&e.words.some((_,i)=>!!records[`${e.id}:${i}`]));setActiveTab('Latihan');}
  function enterTopicLevel(topic:string){
   const topicExercises=learningQuestions.filter(q=>q.topic===topic);
@@ -273,10 +272,10 @@ export default function Home(){
  async function logout(){if(supabase)await supabase.auth.signOut();setUser(null);setTeacherApplication(null);setChecked(false);setReviewing(false);setSelectedTopic(topics[0]);setExerciseId(learningQuestions[0].id);setWordIndex(0);setActiveTab('Latihan');setNotice('Kamu sudah keluar.');}
  return <main className="app-shell">
   <aside className="sidebar"><a className="brand" href="#top"><span className="brand-owl"><Image width={54} height={54} src="/owl-mascot.svg" alt="Maskot burung hantu I'rab Labs"/></span><span><strong>I‘rab<span className="brand-green"> Labs</span></strong><small>LABORATORIUM NAHWU</small></span></a>
-   <div className="sidebar-label">NAVIGASI UTAMA</div><nav className="nav-list"><button className={`nav-item ${activeTab==='Latihan'?'active':''}`} onClick={()=>setActiveTab('Latihan')}><Icon>◎</Icon> Bedah kalimat</button><button className={`nav-item ${activeTab==='Materi'?'active':''}`} onClick={()=>{setSelectedRegion(null);setSelectedMaterialIndex(null);setActiveTab('Materi');}}><Icon>▤</Icon> Materi Nahwu</button><button className={`nav-item ${activeTab==='Progres'?'active':''}`} onClick={()=>setActiveTab('Progres')}><Icon>▥</Icon> Progres belajar</button><button className={`nav-item ${activeTab==='Mini Games'?'active':''}`} onClick={()=>setActiveTab('Mini Games')}><Icon>✧</Icon> Mini Games <span className="nav-game-tag">NEW</span></button><button className={`nav-item ${activeTab==='Jadi Guru'?'active':''}`} onClick={()=>{setActiveTab('Jadi Guru');setTeacherFormMessage('');setTeacherForm(v=>({...v,fullName:v.fullName||user?.name||''}));}}><Icon>✉</Icon> Jadi Guru</button>{user&&user.role!=='Siswa'&&<button className={`nav-item ${activeTab==='Panel'?'active':''}`} onClick={()=>setActiveTab('Panel')}><Icon>⚙</Icon> Panel {user.role}</button>}<button className={`nav-item ${activeTab==='Hubungi Kami'?'active':''}`} onClick={()=>setActiveTab('Hubungi Kami')}><Icon>✎</Icon> Hubungi Kami</button></nav>
+   <div className="sidebar-label">NAVIGASI UTAMA</div><nav className="nav-list"><button className={`nav-item ${activeTab==='Latihan'?'active':''}`} onClick={()=>setActiveTab('Latihan')}><Icon>◎</Icon> Bedah kalimat</button><button className={`nav-item ${activeTab==='Materi'?'active':''}`} onClick={()=>{setSelectedRegion(null);setSelectedMaterialIndex(null);setActiveTab('Materi');}}><Icon>▤</Icon> Materi Nahwu</button><button className={`nav-item ${activeTab==='Progres'?'active':''}`} onClick={()=>setActiveTab('Progres')}><Icon>▥</Icon> Progres belajar</button><button className={`nav-item ${activeTab==='Mini Games'?'active':''}`} onClick={()=>setActiveTab('Mini Games')}><Icon>🎲</Icon> Ular Tangga I‘rab <span className="nav-game-tag">NEW</span></button><button className={`nav-item ${activeTab==='Jadi Guru'?'active':''}`} onClick={()=>{setActiveTab('Jadi Guru');setTeacherFormMessage('');setTeacherForm(v=>({...v,fullName:v.fullName||user?.name||''}));}}><Icon>✉</Icon> Jadi Guru</button>{user&&user.role!=='Siswa'&&<button className={`nav-item ${activeTab==='Panel'?'active':''}`} onClick={()=>setActiveTab('Panel')}><Icon>⚙</Icon> Panel {user.role}</button>}<button className={`nav-item ${activeTab==='Hubungi Kami'?'active':''}`} onClick={()=>setActiveTab('Hubungi Kami')}><Icon>✎</Icon> Hubungi Kami</button></nav>
    <div className="sidebar-spacer"/><div className="sidebar-note"><div className="note-icon">ن</div><strong>Belajar dengan memahami.</strong><p>Kenali fungsi setiap kata dan alasan di balik susunan kalimat.</p></div><div className="sidebar-footer"><span className="status-dot"/> I‘rab Labs <span>•</span> Nahwu interaktif</div>
   </aside>
-  <section className="main-area" id="top"><header className="topbar"><div className="breadcrumb">Ruang belajar <span>/</span> <strong>{activeTab==='Latihan'?'Bedah kalimat':activeTab==='Materi'?(selectedRegion===null?'Dunia Nahwu':lessonGroups[selectedRegion]?.title||'Wilayah'):activeTab==='Progres'?'Progres belajar':activeTab==='Mini Games'?'Mini Games':activeTab==='Jadi Guru'?'Pengajuan menjadi guru':activeTab==='Hubungi Kami'?'Hubungi Kami':'Panel '+(user?.role||'')}</strong></div><div className="topbar-right"><span className="level-pill adventure-level-pill"><span>★</span> LEVEL {playerLevel} · {earnedXp} XP</span><button className={`audio-toggle ${soundEnabled?'is-on':''}`} onClick={toggleSound} aria-pressed={soundEnabled} title={soundEnabled?'Matikan backsound dan efek suara':'Nyalakan backsound dan efek suara'}><span className="audio-toggle-icon">{soundEnabled?'♫':'♪'}</span><span>{soundEnabled?'Audio aktif':'Audio mati'}</span></button>{user?<><span className="user-chip"><span className="avatar">{user.role==='Admin'?'A':user.role==='Guru'?'G':'ط'}</span><span><b>{user.name}</b><small>{user.role} · akun online</small></span></span><button className="button-secondary small" onClick={logout}>Keluar</button></>:<><span className="guest-pill">PENGUNJUNG</span><button className="button-primary small" onClick={()=>{setShowLogin(true);setNotice('');}}>Masuk / Daftar</button></>}</div></header>
+  <section className="main-area" id="top"><header className="topbar"><div className="breadcrumb">Ruang belajar <span>/</span> <strong>{activeTab==='Latihan'?'Bedah kalimat':activeTab==='Materi'?(selectedRegion===null?'Dunia Nahwu':lessonGroups[selectedRegion]?.title||'Wilayah'):activeTab==='Progres'?'Progres belajar':activeTab==='Mini Games'?'Ular Tangga I‘rab':activeTab==='Jadi Guru'?'Pengajuan menjadi guru':activeTab==='Hubungi Kami'?'Hubungi Kami':'Panel '+(user?.role||'')}</strong></div><div className="topbar-right"><span className="level-pill adventure-level-pill"><span>★</span> LEVEL {playerLevel} · {earnedXp} XP</span><button className={`audio-toggle ${soundEnabled?'is-on':''}`} onClick={toggleSound} aria-pressed={soundEnabled} title={soundEnabled?'Matikan backsound dan efek suara':'Nyalakan backsound dan efek suara'}><span className="audio-toggle-icon">{soundEnabled?'♫':'♪'}</span><span>{soundEnabled?'Musik aktif':'Musik mati'}</span></button>{user?<><span className="user-chip"><span className="avatar">{user.role==='Admin'?'A':user.role==='Guru'?'G':'ط'}</span><span><b>{user.name}</b><small>{user.role} · akun online</small></span></span><button className="button-secondary small" onClick={logout}>Keluar</button></>:<><span className="guest-pill">PENGUNJUNG</span><button className="button-primary small" onClick={()=>{setShowLogin(true);setNotice('');}}>Masuk / Daftar</button></>}</div></header>
   <div className="page-content">
    <section className="welcome-hero adventure-hero">
     <div className="welcome-copy adventure-copy">
@@ -313,14 +312,7 @@ export default function Home(){
      </div><button className="button-check" disabled={progressLoading} style={{display:reviewing?'none':undefined}} onClick={check}>✓ Periksa jawaban <span>→</span></button>{!reviewing&&checked&&<div className={`feedback-box ${isCorrect?'success':'error'}`} role="status"><div className="feedback-title"><span>{isCorrect?'✓':'!'}</span><strong>{isCorrect?'Tepat sekali! Jawabanmu benar.':'Belum tepat. Coba periksa lagi.'}</strong></div><p>{isCorrect?'Tepat. '+word.explanation:'Jawaban yang tepat: '+word.position+'. '+word.state+' dengan tanda '+word.sign+'. '+word.explanation}</p>{(!isCorrect||stage===5)&&<div className="full-irab" dir="rtl" lang="ar">{word.fullIrab}</div>}<button className="feedback-link" onClick={()=>setHint(true)}>Lihat petunjuk ↗</button></div>}{reviewing&&<div className="review-answer"><h3>Review kata ini</h3>{savedRecord?<><p>{savedRecord.completed?'Sudah berhasil dijawab ✓':'Jawaban sebelumnya belum tepat'}</p><div className="table-wrap"><table><thead><tr><th>Analisis</th><th>Jawaban tersimpan</th><th>Jawaban benar</th></tr></thead><tbody>{([['Jenis kata','kind'],['Status i‘rab','state'],...(stage>=2&&stage<=4?[['Mu‘rab / mabnī','wordClass']]:[]),...(stage>=3&&stage<=4?[['Ma‘rifah / nakirah','definiteness']]:[]),...(stage===4?[['Bentuk kata','number']]:[]),...(stage===5?[['Kedudukan','position'],['Tanda i‘rab','sign']]:[])] as [string,keyof Answer][]).map(([label,field])=><tr key={field}><td>{label}</td><td>{savedRecord.answer[field]||'—'}</td><td>{correctAnswer[field]}</td></tr>)}</tbody></table></div><p>{word.explanation}</p><div className="full-irab" dir="rtl" lang="ar">{word.fullIrab}</div></>:<p>Kata ini belum pernah dijawab. Pilih latihan ulang untuk mengerjakannya.</p>}<button className="button-secondary" onClick={()=>{setReviewing(false);setChecked(false);}}>Latihan ulang</button><p className="role-note">Review tidak mengubah nilai atau jumlah percobaan. Jawaban yang sudah benar dipertahankan sebagai hasil terbaik.</p></div>}{hint&&<div className="hint-box"><strong>Petunjuk khusus untuk {word.token}</strong><p>{activeGroup?activeGroup.hint+' '+(word.hint||''):word.hint||'Perhatikan hubungan kata ini dengan unsur lain dalam kalimat, lalu tentukan fungsi dan tanda i‘rabnya.'}</p></div>}<p className="next-question-help">{checked?'Jawaban sudah diperiksa. Kamu bisa melanjutkan melalui tombol di bawah.':'Isi analisis kata, lalu periksa jawaban untuk melanjutkan.'}</p><div className="sentence-actions answer-navigation"><button className="button-secondary" onClick={()=>setHint(!hint)}>✦ {hint?'Sembunyikan petunjuk':'Beri aku petunjuk'}</button><button className="button-primary" onClick={nextQuestion} disabled={progressLoading||(!checked&&!(reviewing&&exercise.words.every((_,i)=>completed.includes(`${exercise.id}:${i}`))))}>{activeIndex<exercise.words.length-1?'Kata berikutnya →':available.findIndex(e=>e.id===exercise.id)===available.length-1?'Nilai & lanjut materi →':'Soal berikutnya →'}</button></div><div className="analysis-footnote">ⓘ Jawaban diperiksa menggunakan kunci latihan terstruktur, bukan penilaian AI.</div></section></div>
     <section className="content-panel sequential-footer"><div className="section-heading"><div><span className="section-kicker">JALUR BELAJAR</span><h2>{selectedTopic}</h2></div><span className="library-count">{available.filter(e=>e.words.every((_,i)=>completed.includes(`${e.id}:${i}`))).length}/3 soal benar</span></div><p className="panel-intro">Kerjakan soal sesuai urutan. Materi selanjutnya terbuka setelah ketepatan minimal 80% dari seluruh unsur kata pada tiga soal. Jika belum mencapai 80%, ulangi materi tersebut.</p><div className="progress-track large">{available.map((e,i)=><span key={e.id} className={e.words.every((_,wordNo)=>completed.includes(`${e.id}:${wordNo}`))?'filled':''} title={`Soal ${i+1}`}/>)}</div></section>
    </>}
-   {activeTab==='Mini Games'&&<section className="mini-games-page">
-    <div className="mini-games-hero"><div className="mini-games-hero-copy"><span className="section-kicker">ARENA PETUALANGAN NAHWU</span><h2>Belajar serius, bermain cerdas.</h2><p>Uji pemahaman i‘rab lewat tantangan singkat yang diambil dari bank latihan I‘rab Labs. Setiap ronde punya waktu 15 detik.</p><div className="mini-games-hero-tags"><span>10 ronde</span><span>15 detik / ronde</span><span>Skor sesi terpisah</span></div></div><div className="mini-games-hero-art"><div className="mini-games-orbit"/><Image width={190} height={190} src="/owl-mascot.svg" alt="Maskot pemandu mini games I‘rab Labs"/><span className="mini-games-spark">✦</span><span className="mini-games-spark second">✧</span></div></div>
-    {!miniGameQuestions.length?<><div className="mini-games-section-heading"><div><span className="section-kicker">PILIH TANTANGAN</span><h3>Siap menguji ketelitianmu?</h3></div><span className="mini-games-bank-count">{learningQuestions.reduce((sum,question)=>sum+question.words.length,0)} unsur kata tersedia</span></div><div className="mini-game-grid">
-     <button className="mini-game-card game-position" onClick={()=>startMiniGame('position')}><span className="mini-game-icon">ت</span><span className="mini-game-level">KETELITIAN</span><h3>Tebak Kedudukan</h3><p>Tentukan fungsi kata: mubtada’, khabar, fā‘il, maf‘ūl bih, dan kedudukan nahwu lainnya.</p><span className="mini-game-card-cta">Mulai tantangan <b>↗</b></span></button>
-     <button className="mini-game-card game-state" onClick={()=>startMiniGame('state')}><span className="mini-game-icon">۞</span><span className="mini-game-level">DASAR I‘RAB</span><h3>Detektif Status I‘rab</h3><p>Kenali apakah kata berstatus marfū‘, manṣūb, majrūr, majzūm, mabnī, atau tidak berlaku.</p><span className="mini-game-card-cta">Mulai tantangan <b>↗</b></span></button>
-     <button className="mini-game-card game-mixed" onClick={()=>startMiniGame('mixed')}><span className="mini-game-icon">✦</span><span className="mini-game-level">MODE CAMPURAN</span><h3>Misi Kilat Nahwu</h3><p>Gabungkan tantangan kedudukan dan status i‘rab. Cocok untuk menguji pemahaman menyeluruh.</p><span className="mini-game-card-cta">Mulai tantangan <b>↗</b></span></button>
-    </div><div className="mini-games-footnote"><span>ⓘ</span> Skor mini games dihitung per sesi dan tidak mengubah progres atau XP latihan utama. Nyalakan tombol audio di bagian atas untuk backsound dan efek suara benar/salah.</div></>:miniGameFinished?<div className="mini-game-result"><div className="mini-game-result-medal">🏆</div><span className="section-kicker">TANTANGAN SELESAI</span><h3>{miniGameScore>=80?'MasyaAllah, luar biasa!':miniGameScore>=50?'Bagus, terus tingkatkan!':'Ayo coba sekali lagi!'}</h3><div className="mini-game-result-score">{miniGameScore}<small>/100</small></div><p>Kamu menjawab {miniGameScore/10} dari 10 tantangan dengan benar. Ulangi permainan untuk melatih ketelitian i‘rab.</p><div className="mini-game-result-actions"><button className="button-primary" onClick={()=>startMiniGame(miniGameMode)}>Main lagi ↻</button><button className="button-secondary" onClick={leaveMiniGame}>Kembali ke latihan</button></div></div>:activeMiniGameQuestion&&<div className="mini-game-play"><div className="mini-game-play-top"><button className="mini-game-back" onClick={leaveMiniGame}>← Arena mini games</button><div className="mini-game-round">RONDE {String(miniGameIndex+1).padStart(2,'0')} <span>/ 10</span></div><div className={`mini-game-clock ${miniGameTimeLeft<=5?'urgent':''}`}>◷ 00:{String(miniGameTimeLeft).padStart(2,'0')}</div></div><div className="mini-game-round-track"><span style={{width:`${((miniGameIndex+(miniGameAnswered?1:0))/10)*100}%`}}/></div><div className="mini-game-question-card"><div className="mini-game-question-meta"><span>{activeMiniGameQuestion.topic}</span><span>{miniGameMode==='mixed'?'MISI CAMPURAN':miniGameMode==='position'?'TEBAK KEDUDUKAN':'STATUS I‘RAB'}</span></div><h3>{activeMiniGameQuestion.prompt}</h3><div className="mini-game-sentence" dir="rtl" lang="ar">{activeMiniGameQuestion.sentence}</div><div className="mini-game-token" dir="rtl" lang="ar">{activeMiniGameQuestion.token}</div><p className="mini-game-translation">{activeMiniGameQuestion.translation}</p><div className="mini-game-options">{activeMiniGameQuestion.options.map((option,index)=><button key={option} disabled={miniGameAnswered} className={`mini-game-option ${miniGameAnswered&&option===activeMiniGameQuestion.correct?'correct':''} ${miniGameAnswered&&option===miniGameSelectedAnswer&&!miniGameWasCorrect?'wrong':''}`} onClick={()=>answerMiniGame(option)}><span>{String.fromCharCode(65+index)}</span>{option}</button>)}</div>{miniGameAnswered&&<div className={`mini-game-feedback ${miniGameWasCorrect?'success':'error'}`}><strong>{miniGameSelectedAnswer===null?'Waktu habis!':miniGameWasCorrect?'Tepat sekali! ✨':'Belum tepat, tidak apa-apa!'}</strong><p>Jawaban: <b>{activeMiniGameQuestion.correct}</b>. {activeMiniGameQuestion.explanation}</p><details><summary>Lihat uraian i‘rab</summary><p dir="rtl" lang="ar">{activeMiniGameQuestion.fullIrab}</p></details></div>}<div className="mini-game-question-actions"><span>Skor sesi <strong>{miniGameScore}</strong> poin</span><button className="button-primary" disabled={!miniGameAnswered} onClick={nextMiniGameQuestion}>{miniGameIndex===9?'Lihat hasil akhir':'Ronde berikutnya →'}</button></div></div></div>}
-   </section>}
+   {activeTab==='Mini Games'&&<SnakesAndLadders onSound={playGameSound}/>}
    {activeTab==='Materi'&&<section className="adventure-world-page">
     {selectedRegion===null ? <>
      <div className="world-page-heading"><div><span className="section-kicker">PETA MATERI</span><h2>Dunia Nahwu</h2><p>Kenali lima bab utama dan ikuti urutan materi untuk membangun pemahaman secara bertahap.</p></div><div className="world-progress-chip"><span>✓</span><strong>{studyChapters.reduce((n,c)=>n+c.lessons.length,0)}</strong><small>materi tersedia</small></div></div>
@@ -425,7 +417,7 @@ export default function Home(){
     </section>
     <FeedbackForm/>
    </div>}
-   <footer className="main-footer"><span>بِسْمِ الْعِلْمِ نَبْدَأُ</span><p>I‘rab Labs · Belajar Nahwu dengan memahami alasan.</p><span className="footer-version">I‘RAB LABS · V0.9.8</span></footer>
+   <footer className="main-footer"><span>بِسْمِ الْعِلْمِ نَبْدَأُ</span><p>I‘rab Labs · Belajar Nahwu dengan memahami alasan.</p><span className="footer-version">I‘RAB LABS · V0.9.9</span></footer>
   </div></section>
   {showLogin&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowLogin(false);}}><section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title"><button className="modal-close" onClick={()=>setShowLogin(false)} aria-label="Tutup">×</button><div className="modal-mark">بِ</div><div className="eyebrow">AKUN I‘RAB LABS</div><h2 id="login-title">Masuk ke ruang belajar</h2><p>{supabase?'Daftar atau masuk untuk menyimpan progres. Ingin menjadi guru? Ajukan melalui menu Jadi Guru setelah email terverifikasi; admin akan memeriksa pengajuan.':'Login belum tersedia. Pengunjung tetap bisa latihan dan review di browser ini.'}</p>{authMode==='signup'&&<label className="field"><span>Nama lengkap</span><input value={loginName} onChange={e=>setLoginName(e.target.value)} placeholder="Nama kamu"/></label>}<label className="field"><span>Email</span><input type="email" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="nama@email.com"/></label><label className="field"><span>Kata sandi</span><input type="password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Minimal sesuai aturan Supabase"/></label><div className="role-note">{authMode==='signup'?'Akun baru otomatis menjadi siswa. Setelah masuk dan memverifikasi email, kamu dapat mengajukan diri menjadi guru melalui menu Jadi Guru.':'Pengajuan guru memerlukan persetujuan admin. Gunakan menu Jadi Guru setelah masuk dengan email terverifikasi.'}</div>{notice&&<p className="notice" role="status">{notice}</p>}<button className="button-check" onClick={login}>{authMode==='signup'?'Daftar sebagai siswa →':'Masuk →'}</button><button className="feedback-link" onClick={()=>setAuthMode(authMode==='signin'?'signup':'signin')}>{authMode==='signin'?'Belum punya akun? Daftar sebagai siswa':'Sudah punya akun? Masuk'}</button><small className="modal-warning">{supabase?'Jaga kerahasiaan kata sandi akunmu.':'Riwayat pengunjung tersimpan di browser ini.'}</small></section></div>}
    {celebration&&<div className={`celebration-backdrop celebration-${celebration.kind}`} role="dialog" aria-modal="true" aria-labelledby="celebration-title" onClick={()=>setCelebration(null)}>

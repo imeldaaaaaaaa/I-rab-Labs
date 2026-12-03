@@ -59,3 +59,13 @@
 - Ikon rumah pada peta dan halaman detail wilayah diganti dengan emblem landmark fantasi yang berbeda untuk setiap wilayah.
 - Pilihan landmark: gulungan/pustaka, bangunan klasik, pegunungan, pohon besar, dan teleskop/observatorium.
 - Nama wilayah, nama bab/subbab, alur level, progres, dan database tidak diubah.
+
+
+## v0.9.9 — Ular Tangga I‘rab dan musik ambient dinamis
+- Tiga mode mini games yang serupa diganti dengan satu permainan utama: Ular Tangga I‘rab.
+- Papan 100 kotak dibagi menjadi 10 tingkatan, masing-masing berisi 10 soal dengan fokus materi berbeda.
+- Pertanyaan menggunakan bank latihan aktif dan kunci jawaban terstruktur pada `data/curriculum.ts`.
+- Permainan mendukung 1–8 pemain secara bergantian pada satu perangkat, dengan pion dan skor masing-masing.
+- Efek permainan mencakup lempar dadu, jawaban benar/salah, naik tangga, turun ular, pergantian giliran, dan kemenangan.
+- Musik ambient memiliki progresi harmoni dan variasi melodi; pengguna tetap mengaktifkannya melalui tombol audio karena pembatasan autoplay browser.
+- Skor permainan tidak mengubah XP, progres, nilai, atau data Supabase.

@@ -1,17 +1,18 @@
-# I'rab Labs — v0.9.8
+# I'rab Labs — v0.9.9
 
 Aplikasi pembelajaran Nahwu dan latihan i‘rab interaktif berbasis Next.js 15, React 19, dan Supabase.
 
 
-## Identitas visual v0.9.8
+## Identitas visual v0.9.9
 - Arah desain baru: **Soft Sky Blue + Creative Minimalist**.
 - Tata letak menggunakan tipografi editorial, ruang kosong yang lebih lega, garis pembatas tipis, dan aksen biru muda.
 - Ilustrasi maskot disesuaikan ke palet biru tanpa mengubah bentuk karakter.
 - Tampilan responsif untuk desktop dan smartphone.
 - Animasi mikro pada maskot, kartu, progres, dan umpan balik latihan dengan dukungan preferensi reduced motion.
-- Backsound ambient sintetis dan efek suara jawaban benar/salah yang dapat diaktifkan atau dimatikan pengguna.
-- Menu Mini Games dengan Tebak Kedudukan, Detektif Status I‘rab, dan Misi Kilat Nahwu; skor sesi terpisah dari progres akademik utama.
-- Pembaruan ini menambahkan interaksi visual, audio opsional, dan mini games tanpa mengubah alur autentikasi, data kurikulum, penilaian utama, progres belajar, atau integrasi Supabase.
+- Musik latar ambient berlapis dengan variasi progresi nada, melodi, dan efek suara permainan; dapat diaktifkan atau dimatikan pengguna.
+- Menu Mini Games kini berisi satu permainan utama: Ular Tangga I‘rab, dengan papan 100 kotak, 10 tingkatan materi, dan mode 1–8 pemain pada satu perangkat.
+- Setiap kotak memiliki pertanyaan yang dibuat dari bank latihan aktif; jawaban disertai pembahasan dan uraian i‘rab.
+- Skor permainan terpisah dari XP dan progres akademik utama; tidak ada perubahan pada autentikasi, kurikulum, penilaian latihan, atau integrasi Supabase.
 
 ## Fitur pembelajaran
 - 69 soal untuk 23 submateri; setiap submateri berisi 3 soal progresif (Dasar, Menengah, Lanjutan).
