@@ -1,34 +1,138 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" role="img" aria-labelledby="title desc">
-<title id="title">Maskot burung hantu I'rab Labs</title><desc id="desc">Burung hantu ramah berwarna hijau membawa buku pelajaran.</desc>
-<defs>
- <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83B7D7"/><stop offset="1" stop-color="#2D668B"/></linearGradient>
- <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#eadfbd"/></linearGradient>
- <linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#DCECF6"/><stop offset="1" stop-color="#A8CBE2"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#1D4867" flood-opacity=".18"/></filter>
-</defs>
-<ellipse cx="260" cy="466" rx="145" ry="24" fill="#214F70" opacity=".12"/>
-<g filter="url(#shadow)">
- <path d="M142 180 119 82q57 10 91 55M378 180l23-98q-57 10-91 55" fill="#5C91B5" stroke="#2D668B" stroke-width="9" stroke-linejoin="round"/>
- <path d="M125 213c0-94 60-157 135-157s135 63 135 157v151c0 55-60 92-135 92s-135-37-135-92z" fill="url(#body)" stroke="#2D668B" stroke-width="10"/>
- <path d="M167 315c0-68 39-114 93-114s93 46 93 114v45c0 44-42 70-93 70s-93-26-93-70z" fill="url(#belly)"/>
- <ellipse cx="207" cy="197" rx="66" ry="72" fill="#fff8e7" stroke="#2D668B" stroke-width="7"/>
- <ellipse cx="313" cy="197" rx="66" ry="72" fill="#fff8e7" stroke="#2D668B" stroke-width="7"/>
- <ellipse cx="213" cy="198" rx="32" ry="39" fill="#fff" stroke="#d5c9a8" stroke-width="3"/>
- <ellipse cx="307" cy="198" rx="32" ry="39" fill="#fff" stroke="#d5c9a8" stroke-width="3"/>
- <ellipse cx="220" cy="205" rx="15" ry="21" fill="#214F70"/><ellipse cx="300" cy="205" rx="15" ry="21" fill="#214F70"/>
- <circle cx="225" cy="196" r="6" fill="#fff"/><circle cx="305" cy="196" r="6" fill="#fff"/>
- <path d="m260 226-24 25q24 22 48 0z" fill="#e4a64b" stroke="#b97b32" stroke-width="4" stroke-linejoin="round"/>
- <path d="M185 292q-23 22-19 49M335 292q23 22 19 49" fill="none" stroke="#d7b85d" stroke-width="12" stroke-linecap="round"/>
- <path d="M204 428 190 453q-3 12 14 12h37l11-20M316 428l14 25q3 12-14 12h-37l-11-20" fill="#e5b45d" stroke="#b78038" stroke-width="5" stroke-linejoin="round"/>
- <path d="M157 337q-45 13-54 45 37 5 67-19M363 337q45 13 54 45-37 5-67-19" fill="#5C91B5" stroke="#2D668B" stroke-width="8" stroke-linejoin="round"/>
- <g transform="rotate(-7 260 365)">
-  <path d="M179 325q41-22 81 0v95q-40-22-81 0z" fill="#fff9e8" stroke="#78A2BF" stroke-width="7"/>
-  <path d="M260 325q41-22 81 0v95q-40-22-81 0z" fill="#E7F2F8" stroke="#78A2BF" stroke-width="7"/>
-  <path d="M260 326v94" stroke="#78A2BF" stroke-width="5"/>
-  <path d="M194 350q24-9 49 0M194 369q24-9 49 0M274 350q24-9 49 0M274 369q24-9 49 0" stroke="#83AFCB" stroke-width="4" stroke-linecap="round"/>
-  <text x="260" y="398" text-anchor="middle" font-family="serif" font-size="18" fill="#356E92">النحو</text>
- </g>
-</g>
-<g fill="#B6D5E9"><path d="m83 168 9 19 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z"/><path d="m421 131 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/></g>
-<g fill="none" stroke="#9CC2DB" stroke-width="5" stroke-linecap="round"><path d="M80 270q-22 16-8 34M434 258q22 16 8 34"/></g>
+  <title id="title">Lufi, maskot burung hantu I'rab Labs</title>
+  <desc id="desc">Burung hantu biru bergaya mainan 3D dengan bulu berlapis, mata ramah, dan buku Nahwu terbuka.</desc>
+  <defs>
+    <linearGradient id="body" x1="115" y1="55" x2="390" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9bd0e8"/>
+      <stop offset=".38" stop-color="#5f9fc2"/>
+      <stop offset="1" stop-color="#245d80"/>
+    </linearGradient>
+    <linearGradient id="bodyShade" x1="170" y1="95" x2="350" y2="455" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset=".42" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#123e5c" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="185" y1="205" x2="340" y2="425" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffdf3"/>
+      <stop offset=".58" stop-color="#f5edda"/>
+      <stop offset="1" stop-color="#d9cba9"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="115" y1="280" x2="215" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8bc0dc"/>
+      <stop offset="1" stop-color="#326f94"/>
+    </linearGradient>
+    <linearGradient id="wingRight" x1="320" y1="270" x2="420" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#78b1d1"/>
+      <stop offset="1" stop-color="#245f83"/>
+    </linearGradient>
+    <radialGradient id="face" cx="0" cy="0" r="1" gradientTransform="matrix(0 100 -110 0 215 170)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffef7"/>
+      <stop offset=".76" stop-color="#f8f1df"/>
+      <stop offset="1" stop-color="#d9cfb8"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0" cy="0" r="1" gradientTransform="matrix(13 27 -22 11 217 193)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#436d83"/>
+      <stop offset=".42" stop-color="#183e58"/>
+      <stop offset="1" stop-color="#0d293e"/>
+    </radialGradient>
+    <linearGradient id="beak" x1="236" y1="220" x2="284" y2="265" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe09a"/>
+      <stop offset="1" stop-color="#d58b32"/>
+    </linearGradient>
+    <linearGradient id="bookCover" x1="160" y1="320" x2="355" y2="432" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#78b5d4"/>
+      <stop offset=".5" stop-color="#3b83aa"/>
+      <stop offset="1" stop-color="#245c7d"/>
+    </linearGradient>
+    <linearGradient id="page" x1="180" y1="325" x2="340" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffef8"/>
+      <stop offset="1" stop-color="#e6dfca"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bookShadow" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#173f59" flood-opacity=".22"/>
+    </filter>
+  </defs>
+
+  <!-- Grounding shadow -->
+  <ellipse cx="260" cy="472" rx="143" ry="22" fill="#214f70" opacity=".13"/>
+  <ellipse cx="260" cy="468" rx="98" ry="12" fill="#fff" opacity=".28"/>
+
+  <g filter="url(#softShadow)">
+    <!-- Ear tufts and back silhouette -->
+    <path d="M145 170 119 75q57 13 102 70M375 170l26-95q-57 13-102 70" fill="#4b86aa" stroke="#285f82" stroke-width="9" stroke-linejoin="round"/>
+    <path d="m139 113 31 39-18-5zM381 113l-31 39 18-5z" fill="#b8d9e8" opacity=".8"/>
+
+    <!-- Body -->
+    <path d="M119 218c0-100 62-166 141-166s141 66 141 166v143c0 66-62 105-141 105s-141-39-141-105z" fill="url(#body)" stroke="#245d80" stroke-width="10"/>
+    <path d="M128 219c0-89 56-150 132-150 73 0 132 61 132 150v131c0 55-55 91-132 91s-132-36-132-91z" fill="url(#bodyShade)"/>
+
+    <!-- Layered feathers on the crown -->
+    <path d="M169 91q25-25 48-31M206 73q27-20 54-20M267 53q31 5 52 25M312 72q25 13 38 35" fill="none" stroke="#c5e4f0" stroke-width="7" stroke-linecap="round" opacity=".48"/>
+    <path d="M139 270q-10 36 4 68M381 270q10 36-4 68" fill="none" stroke="#b7dced" stroke-width="7" stroke-linecap="round" opacity=".3"/>
+
+    <!-- Soft belly -->
+    <path d="M157 315c0-70 44-119 103-119s103 49 103 119v44c0 50-47 78-103 78s-103-28-103-78z" fill="url(#belly)"/>
+    <path d="M184 276q31-28 76-28 48 0 77 28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".48"/>
+    <path d="M178 348q10 23 30 30M342 348q-10 23-30 30" fill="none" stroke="#d8c9a8" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+
+    <!-- Face discs -->
+    <ellipse cx="205" cy="190" rx="72" ry="79" fill="url(#face)" stroke="#2b6689" stroke-width="7"/>
+    <ellipse cx="315" cy="190" rx="72" ry="79" fill="url(#face)" stroke="#2b6689" stroke-width="7"/>
+    <ellipse cx="205" cy="184" rx="57" ry="63" fill="#fffdf5" opacity=".58"/>
+    <ellipse cx="315" cy="184" rx="57" ry="63" fill="#fffdf5" opacity=".58"/>
+
+    <!-- Eyebrows and eyes -->
+    <path d="M160 142q42-28 84 0M276 142q42-28 84 0" fill="none" stroke="#2d6689" stroke-width="9" stroke-linecap="round" opacity=".75"/>
+    <ellipse cx="213" cy="197" rx="27" ry="35" fill="url(#eye)"/>
+    <ellipse cx="307" cy="197" rx="27" ry="35" fill="url(#eye)"/>
+    <ellipse cx="218" cy="202" rx="12" ry="20" fill="#102d43"/>
+    <ellipse cx="302" cy="202" rx="12" ry="20" fill="#102d43"/>
+    <ellipse cx="222" cy="184" rx="8" ry="10" fill="#fff" opacity=".96"/>
+    <ellipse cx="311" cy="184" rx="7" ry="9" fill="#fff" opacity=".92"/>
+    <circle cx="204" cy="215" r="3.5" fill="#91c8e0" opacity=".7"/>
+    <circle cx="294" cy="215" r="3.5" fill="#91c8e0" opacity=".7"/>
+
+    <!-- Beak and cheeks -->
+    <path d="m260 220-24 24q24 28 48 0z" fill="url(#beak)" stroke="#b87932" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m246 230 14 5 14-5" fill="none" stroke="#fff0bd" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="153" cy="235" rx="13" ry="8" fill="#eaa7a0" opacity=".34"/>
+    <ellipse cx="367" cy="235" rx="13" ry="8" fill="#eaa7a0" opacity=".34"/>
+
+    <!-- Wings, layered like soft sculpted feathers -->
+    <path d="M151 292q-46 9-59 54 28 23 71 4l21-32z" fill="url(#wing)" stroke="#285f82" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M369 292q46 9 59 54-28 23-71 4l-21-32z" fill="url(#wingRight)" stroke="#285f82" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M117 342q19-13 37-10M128 355q17-9 31-7M403 342q-19-13-37-10M392 355q-17-9-31-7" fill="none" stroke="#b5d9e9" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+
+    <!-- Feet -->
+    <path d="M203 428 189 454q-4 14 14 14h36l13-23M317 428l14 26q4 14-14 14h-36l-13-23" fill="#e8b75f" stroke="#b67d39" stroke-width="5" stroke-linejoin="round"/>
+    <path d="m197 456 16-4m-10 10 14-4m91-2-16-4m10 10-14-4" stroke="#fff0c5" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+
+    <!-- Open book with raised cover and pages -->
+    <g filter="url(#bookShadow)" transform="rotate(-5 260 365)">
+      <path d="M164 322q47-24 96 1v100q-48-24-96 0z" fill="url(#bookCover)" stroke="#245f81" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M260 323q49-25 96-1v101q-48-24-96 0z" fill="#2d7196" stroke="#245f81" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M176 329q39-16 77 2v78q-38-16-77 1z" fill="url(#page)" stroke="#d8cfb8" stroke-width="3"/>
+      <path d="M267 331q39-18 77-2v79q-38-17-77-1z" fill="url(#page)" stroke="#d8cfb8" stroke-width="3"/>
+      <path d="M260 324v98" stroke="#174d6d" stroke-width="6"/>
+      <path d="M188 349q27-10 52 0m-52 18q27-10 52 0m-52 18q27-10 52 0m39-36q27-10 52 0m-52 18q27-10 52 0m-52 18q27-10 52 0" fill="none" stroke="#a6c6d5" stroke-width="4" stroke-linecap="round"/>
+      <path d="m260 385 5 8-5 8-5-8z" fill="#e6b45c" stroke="#c18b3c" stroke-width="1.5"/>
+      <path d="M178 330q32-12 65 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <path d="M274 330q31-13 63-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    </g>
+  </g>
+
+  <!-- Small floating highlights around Lufi -->
+  <g fill="#e8bd69">
+    <path d="m80 153 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" opacity=".85"/>
+    <path d="m430 120 6 13 14 2-10 9 3 14-13-7-12 7 2-14-10-9 14-2z" opacity=".75"/>
+  </g>
+  <g fill="none" stroke="#8dc2dc" stroke-width="5" stroke-linecap="round" opacity=".8">
+    <path d="M74 264q-19 15-7 31M446 253q19 15 7 31"/>
+  </g>
 </svg>
