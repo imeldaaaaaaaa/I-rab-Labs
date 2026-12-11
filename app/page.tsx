@@ -17,6 +17,7 @@ type User = { id:string; name:string; role:Role; email:string };
 type TeacherApplicationSummary = { id:string; status:'pending'|'processing'|'approved'|'rejected'; created_at:string; reviewed_at?:string|null };
 type GameSound = 'dice'|'correct'|'wrong'|'ladder'|'snake'|'win'|'turn';
 function Icon({children}:{children:ReactNode}) { return <span className="icon" aria-hidden="true">{children}</span>; }
+const PRACTICE_TOPICS:string[][]=[['Isim, fi‘il, huruf','Mu‘rab dan mabnī','Ma‘rifah dan nakirah','Mufrad, mutsanna, jamak'],['Mubtada’ dan khabar','Khabar mufrad, jumlah, syibh jumlah','Kāna wa akhawātuhā','Inna wa akhawātuhā'],['Fi‘il māḍī, muḍāri‘, amr','Fā‘il dan nā’ib al-fā‘il','Maf‘ūl bih','Maf‘ūl muṭlaq, li-ajlih, fīh','Maf‘ūl muṭlaq, li-ajlih, fīh','Maf‘ūl muṭlaq, li-ajlih, fīh'],['Na‘t dan man‘ūt','‘Aṭaf dan ma‘ṭūf','Taukīd','Badal','Muḍāf dan muḍāf ilaih'],['Huruf jar dan isim majrūr','Fi‘il muḍāri‘ manṣūb','Fi‘il muḍāri‘ majzūm','Ḥāl dan tamyīz','Ḥāl dan tamyīz','Istitsnā’ dan munādā','Istitsnā’ dan munādā']];
 export default function Home(){
  const [selectedTopic,setSelectedTopic]=useState(lessonGroups[0].topics[0]);
  const [exerciseId,setExerciseId]=useState('v083-0-0'); const [wordIndex,setWordIndex]=useState(0);
@@ -91,6 +92,10 @@ export default function Home(){
  const xpProgress=Math.round(xpInLevel/250*100);
  const masteredTopics=topics.filter(t=>topicScore(t,completed)>=80).length;
  const currentTopic=topics.find(t=>topicScore(t,completed)<80)||null;
+ const topicOpen=(t:string)=>canAccessAll||topicUnlocked(t,completed);
+ const regionOpen=(r:number)=>topicOpen(lessonGroups[r].topics[0]);
+ const lessonOpen=(r:number,l:number)=>{const t=PRACTICE_TOPICS[r]?.[l];return !t||topicOpen(t);};
+ const lockMsg=(t:string)=>{const ti=topics.indexOf(t);const need=topics.slice(0,Math.max(0,ti)).find(x=>topicScore(x,completed)<80);return need?`Materi ini masih terkunci. Capai nilai minimal 80 pada “${need}” terlebih dahulu.`:'Materi ini masih terkunci.';};
  const mapHousePositions=[{left:'10%',top:'69%'},{left:'30%',top:'43%'},{left:'52%',top:'68%'},{left:'72%',top:'34%'},{left:'89%',top:'59%'}];
  const selectedGroup=selectedRegion===null?null:lessonGroups[selectedRegion];
  const savedRecord=records[key];const correctAnswer=expectedAnswer(exercise,activeIndex);
@@ -114,40 +119,61 @@ export default function Home(){
   stopAmbientMusic();
   const master=context.createGain();
   master.gain.setValueAtTime(0,context.currentTime);
-  master.gain.linearRampToValueAtTime(.45,context.currentTime+1.4);
-  master.connect(context.destination);
+  master.gain.linearRampToValueAtTime(.42,context.currentTime+2.4);
+  const tone=context.createBiquadFilter();tone.type='lowpass';tone.frequency.value=2600;tone.Q.value=.4;
+  const dry=context.createGain();dry.gain.value=.7;
+  const wet=context.createGain();wet.gain.value=.55;
+  const reverb=context.createConvolver();
+  const length=Math.floor(context.sampleRate*2.8);const impulse=context.createBuffer(2,length,context.sampleRate);
+  for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.6);}
+  reverb.buffer=impulse;
+  tone.connect(dry);tone.connect(reverb);reverb.connect(wet);dry.connect(master);wet.connect(master);master.connect(context.destination);
   musicMasterRef.current=master;
-
-  const chordProgression=[[130.81,164.81,196],[110,146.83,174.61],[116.54,146.83,174.61],[98,130.81,164.81]];
-  const drones=chordProgression[0].map((frequency,index)=>{
-   const oscillator=context.createOscillator();const volume=context.createGain();
-   oscillator.type=index===1?'triangle':'sine';oscillator.frequency.value=frequency;
-   volume.gain.value=[.11,.065,.045][index];oscillator.connect(volume);volume.connect(master);oscillator.start();musicNodesRef.current.push(oscillator);return oscillator;
-  });
-  const scale=[261.63,293.66,349.23,392,440,523.25,587.33,698.46];
-  const pattern=[0,2,4,3,1,4,5,2];let beat=0;let chordIndex=0;
-  const playAmbientNote=(frequency:number,duration:number,volumeValue:number,wave:OscillatorType='sine')=>{
-   const now=context.currentTime;const oscillator=context.createOscillator();const filter=context.createBiquadFilter();const volume=context.createGain();
-   oscillator.type=wave;oscillator.frequency.value=frequency;filter.type='lowpass';filter.frequency.value=1750;
-   volume.gain.setValueAtTime(.0001,now);volume.gain.exponentialRampToValueAtTime(volumeValue,now+.11);volume.gain.exponentialRampToValueAtTime(.0001,now+duration);
-   oscillator.connect(filter);filter.connect(volume);volume.connect(master);oscillator.start(now);oscillator.stop(now+duration+.05);
-  };
-  const playAmbientBeat=()=>{
+  // Harmoni lembut bernuansa timur-tengah (D minor harmonik): Dm - Gm - Bb - A
+  const chords=[[146.83,220,293.66],[196,233.08,293.66],[174.61,233.08,293.66],[138.59,220,277.18]];
+  const bass=[73.42,98,116.54,110];
+  const scale=[293.66,329.63,349.23,392,440,466.16,554.37,587.33,659.25,698.46];
+  const track=(node:OscillatorNode)=>{musicNodesRef.current.push(node);node.onended=()=>{musicNodesRef.current=musicNodesRef.current.filter(n=>n!==node);};};
+  const pad=(frequencies:number[],duration:number)=>{
    const now=context.currentTime;
-   if(beat%8===0){
-    chordIndex=(chordIndex+1)%chordProgression.length;
-    drones.forEach((oscillator,index)=>oscillator.frequency.setTargetAtTime(chordProgression[chordIndex][index],now,.9));
+   frequencies.forEach((frequency,index)=>[-7,7].forEach(detune=>{
+    const oscillator=context.createOscillator();const filter=context.createBiquadFilter();const gain=context.createGain();
+    oscillator.type=index===0?'sine':'triangle';oscillator.frequency.value=frequency;oscillator.detune.value=detune;
+    filter.type='lowpass';filter.frequency.value=820;
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.034,now+1.8);gain.gain.linearRampToValueAtTime(.0001,now+duration);
+    oscillator.connect(filter);filter.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.1);track(oscillator);
+   }));
+  };
+  const bassNote=(frequency:number,duration:number)=>{
+   const now=context.currentTime;const oscillator=context.createOscillator();const gain=context.createGain();
+   oscillator.type='sine';oscillator.frequency.value=frequency;
+   gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.09,now+.25);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   oscillator.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.05);track(oscillator);
+  };
+  const pluck=(frequency:number,duration:number,volume:number)=>{
+   const now=context.currentTime;
+   [['sine',1,1],['triangle',2,.25]].forEach(([type,multiple,share])=>{
+    const oscillator=context.createOscillator();const gain=context.createGain();
+    oscillator.type=type as OscillatorType;oscillator.frequency.value=frequency*(multiple as number);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume*(share as number),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    oscillator.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.05);track(oscillator);
+   });
+  };
+  const arpeggio=[0,1,2,1,2,1,0,2];
+  let beat=0;let chordIndex=0;
+  const tick=()=>{
+   const step=beat%8;
+   if(step===0){chordIndex=Math.floor(beat/8)%chords.length;pad(chords[chordIndex],6.2);bassNote(bass[chordIndex],3.6);}
+   if(Math.random()<.82){
+    const chord=chords[chordIndex];
+    const useScale=Math.random()<.28;
+    const frequency=useScale?scale[Math.floor(Math.random()*scale.length)]:chord[arpeggio[step]]*2;
+    pluck(frequency,step%4===0?1.5:.95,step%4===0?.07:.05);
    }
-   if(beat%7!==5){
-    const variation=Math.random()<.24?1:0;
-    const noteIndex=(pattern[beat%pattern.length]+variation)%scale.length;
-    playAmbientNote(scale[noteIndex],beat%4===0?1.35:.95,beat%4===0?.043:.031,'sine');
-   }
-   if(beat%4===2)playAmbientNote(scale[(pattern[(beat+3)%pattern.length]+2)%scale.length]/2,1.25,.018,'triangle');
-   if(beat%8===6)playAmbientNote(scale[6],1.55,.021,'sine');
+   if(step===4)bassNote(bass[chordIndex]*1.5,1.6);
    beat+=1;
   };
-  playAmbientBeat();musicIntervalRef.current=window.setInterval(playAmbientBeat,820);
+  tick();musicIntervalRef.current=window.setInterval(tick,520);
  }
  function playTone(frequency:number,duration:number,wave:OscillatorType='sine',volume=.045,delay=0){
   if(!soundEnabled)return;const context=getAudioContext();if(!context)return;
@@ -173,8 +199,8 @@ export default function Home(){
  }
  function toggleSound(){
   const context=getAudioContext();if(!context)return;
-  if(soundEnabled){stopAmbientMusic();setSoundEnabled(false);}
-  else{void context.resume();startAmbientMusic(context);setSoundEnabled(true);}
+  if(soundEnabled){stopAmbientMusic();setSoundEnabled(false);try{localStorage.setItem('irab_music','off');}catch{}}
+  else{void context.resume();startAmbientMusic(context);setSoundEnabled(true);try{localStorage.setItem('irab_music','on');}catch{}}
  }
  useEffect(()=>()=>{
   if(typeof window!=='undefined'&&musicIntervalRef.current!==null)window.clearInterval(musicIntervalRef.current);
@@ -182,8 +208,9 @@ export default function Home(){
   musicNodesRef.current.forEach(node=>{try{node.stop();}catch{}});musicNodesRef.current=[];
   if(audioContextRef.current)void audioContextRef.current.close();
  },[]);
- function chooseExercise(e:Exercise,review=false){setSelectedTopic(e.topic);setExerciseId(e.id);setWordIndex(0);setChecked(false);setHint(false);setReviewing(review&&e.words.some((_,i)=>!!records[`${e.id}:${i}`]));setActiveTab('Latihan');}
+ function chooseExercise(e:Exercise,review=false){if(!topicOpen(e.topic)){setNotice(lockMsg(e.topic));return;}setSelectedTopic(e.topic);setExerciseId(e.id);setWordIndex(0);setChecked(false);setHint(false);setReviewing(review&&e.words.some((_,i)=>!!records[`${e.id}:${i}`]));setActiveTab('Latihan');}
  function enterTopicLevel(topic:string){
+  if(!topicOpen(topic)){setNotice(lockMsg(topic));return;}
   const topicExercises=learningQuestions.filter(q=>q.topic===topic);
   if(!topicExercises.length)return;
   const nextExercise=topicExercises.find(q=>q.words.some((_,i)=>!completed.includes(`${q.id}:${i}`)))||topicExercises[0];
@@ -270,6 +297,27 @@ export default function Home(){
   }catch(e){setTeacherFormMessage((e as Error).message);}finally{setTeacherFormBusy(false);}
  }
  async function logout(){if(supabase)await supabase.auth.signOut();setUser(null);setTeacherApplication(null);setChecked(false);setReviewing(false);setSelectedTopic(topics[0]);setExerciseId(learningQuestions[0].id);setWordIndex(0);setActiveTab('Latihan');setNotice('Kamu sudah keluar.');}
+ useEffect(()=>{
+  if(typeof window==='undefined')return;
+  let preference:string|null=null;try{preference=localStorage.getItem('irab_music');}catch{}
+  if(preference==='off')return;
+  let started=false;
+  const begin=(event:Event)=>{
+   if(started)return;
+   if((event.target as Element|null)?.closest?.('.audio-toggle'))return;
+   const context=getAudioContext();if(!context)return;
+   started=true;void context.resume();startAmbientMusic(context);setSoundEnabled(true);
+   window.removeEventListener('pointerdown',begin);window.removeEventListener('keydown',begin);
+  };
+  window.addEventListener('pointerdown',begin);window.addEventListener('keydown',begin);
+  return()=>{window.removeEventListener('pointerdown',begin);window.removeEventListener('keydown',begin);};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[]);
+ useEffect(()=>{
+  const onVisibility=()=>{const context=audioContextRef.current;if(!context)return;if(document.hidden)void context.suspend();else if(soundEnabled)void context.resume();};
+  document.addEventListener('visibilitychange',onVisibility);return()=>document.removeEventListener('visibilitychange',onVisibility);
+ },[soundEnabled]);
+ useEffect(()=>{if(!notice)return;const t=window.setTimeout(()=>setNotice(''),6500);return()=>window.clearTimeout(t);},[notice]);
  useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'});},[activeTab,selectedRegion,selectedMaterialIndex,exerciseId]);
  return <main className="app-shell">
   <aside className="sidebar"><a className="brand" href="#top"><span className="brand-owl"><Image width={54} height={54} src="/owl-mascot.svg" alt="Lufi, maskot burung hantu I'rab Labs"/></span><span><strong>I‘rab<span className="brand-green"> Labs</span></strong><small>LABORATORIUM NAHWU</small></span></a>
@@ -320,7 +368,7 @@ export default function Home(){
      {stage===4&&<label className="field"><span><b>05</b> Bentuk kata <i>مفرد أم مثنى أم جمع</i></span><select value={answer.number||''} onChange={e=>setField('number',e.target.value as Answer['number'])}><option value="" disabled>Pilih bentuk kata...</option><option>Mufrad</option><option>Tatsniyah</option><option>Jamak</option><option>Tidak berlaku</option></select></label>}
      {stage===5&&<><label className="field"><span><b>02</b> Kedudukan nahwu <i>المحل الإعرابي</i></span><select value={answer.position} onChange={e=>setField('position',e.target.value)}><option value="" disabled>Pilih kedudukan...</option>{positions.map(v=><option key={v}>{v}</option>)}</select></label><label className="field"><span><b>04</b> Tanda i‘rab <i>علامة الإعراب</i></span><select value={answer.sign} onChange={e=>setField('sign',e.target.value as Sign | '')}><option value="" disabled>Pilih tanda i‘rab...</option>{signs.map(v=><option key={v}>{v}</option>)}</select></label></>}
      </div><button className="button-check" disabled={progressLoading} style={{display:reviewing?'none':undefined}} onClick={check}>✓ Periksa jawaban <span>→</span></button>{!reviewing&&checked&&<div className={`feedback-box ${isCorrect?'success':'error'}`} role="status"><div className="feedback-title"><span>{isCorrect?'✓':'!'}</span><strong>{isCorrect?'Tepat sekali! Jawabanmu benar.':'Belum tepat. Coba periksa lagi.'}</strong></div><p>{isCorrect?'Tepat. '+word.explanation:'Jawaban yang tepat: '+word.position+'. '+word.state+' dengan tanda '+word.sign+'. '+word.explanation}</p>{(!isCorrect||stage===5)&&<div className="full-irab" dir="rtl" lang="ar">{word.fullIrab}</div>}<button className="feedback-link" onClick={()=>setHint(true)}>Lihat petunjuk ↗</button></div>}{reviewing&&<div className="review-answer"><h3>Review kata ini</h3>{savedRecord?<><p>{savedRecord.completed?'Sudah berhasil dijawab ✓':'Jawaban sebelumnya belum tepat'}</p><div className="table-wrap"><table><thead><tr><th>Analisis</th><th>Jawaban tersimpan</th><th>Jawaban benar</th></tr></thead><tbody>{([['Jenis kata','kind'],['Status i‘rab','state'],...(stage>=2&&stage<=4?[['Mu‘rab / mabnī','wordClass']]:[]),...(stage>=3&&stage<=4?[['Ma‘rifah / nakirah','definiteness']]:[]),...(stage===4?[['Bentuk kata','number']]:[]),...(stage===5?[['Kedudukan','position'],['Tanda i‘rab','sign']]:[])] as [string,keyof Answer][]).map(([label,field])=><tr key={field}><td>{label}</td><td>{savedRecord.answer[field]||'—'}</td><td>{correctAnswer[field]}</td></tr>)}</tbody></table></div><p>{word.explanation}</p><div className="full-irab" dir="rtl" lang="ar">{word.fullIrab}</div></>:<p>Kata ini belum pernah dijawab. Pilih latihan ulang untuk mengerjakannya.</p>}<button className="button-secondary" onClick={()=>{setReviewing(false);setChecked(false);}}>Latihan ulang</button><p className="role-note">Review tidak mengubah nilai atau jumlah percobaan. Jawaban yang sudah benar dipertahankan sebagai hasil terbaik.</p></div>}{hint&&<div className="hint-box"><strong>Petunjuk khusus untuk {word.token}</strong><p>{activeGroup?activeGroup.hint+' '+(word.hint||''):word.hint||'Perhatikan hubungan kata ini dengan unsur lain dalam kalimat, lalu tentukan fungsi dan tanda i‘rabnya.'}</p></div>}<p className="next-question-help">{checked?'Jawaban sudah diperiksa. Kamu bisa melanjutkan melalui tombol di bawah.':'Isi analisis kata, lalu periksa jawaban untuk melanjutkan.'}</p><div className="sentence-actions answer-navigation"><button className="button-secondary" onClick={()=>setHint(!hint)}>✦ {hint?'Sembunyikan petunjuk':'Beri aku petunjuk'}</button><button className="button-primary" onClick={nextQuestion} disabled={progressLoading||(!checked&&!(reviewing&&exercise.words.every((_,i)=>completed.includes(`${exercise.id}:${i}`))))}>{activeIndex<exercise.words.length-1?'Kata berikutnya →':available.findIndex(e=>e.id===exercise.id)===available.length-1?'Nilai & lanjut materi →':'Soal berikutnya →'}</button></div><div className="analysis-footnote">ⓘ Jawaban diperiksa menggunakan kunci latihan terstruktur, bukan penilaian AI.</div></section></div>
-    <section className="content-panel sequential-footer"><div className="section-heading"><div><span className="section-kicker">JALUR BELAJAR</span><h2>{selectedTopic}</h2></div><span className="library-count">{available.filter(e=>e.words.every((_,i)=>completed.includes(`${e.id}:${i}`))).length}/3 soal benar</span></div><p className="panel-intro">Kerjakan soal sesuai urutan. Materi selanjutnya terbuka setelah ketepatan minimal 80% dari seluruh unsur kata pada tiga soal. Jika belum mencapai 80%, ulangi materi tersebut.</p><div className="progress-track large">{available.map((e,i)=><span key={e.id} className={e.words.every((_,wordNo)=>completed.includes(`${e.id}:${wordNo}`))?'filled':''} title={`Soal ${i+1}`}/>)}</div></section>
+    <section className="content-panel sequential-footer"><div className="section-heading"><div><span className="section-kicker">JALUR BELAJAR</span><h2>{selectedTopic}</h2></div><span className="library-count">{available.filter(e=>e.words.every((_,i)=>completed.includes(`${e.id}:${i}`))).length}/3 soal benar</span></div><p className="panel-intro">Kerjakan soal sesuai urutan. Materi selanjutnya terbuka setelah ketepatan minimal 80% dari seluruh unsur kata pada tiga soal. Jika belum mencapai 80%, ulangi materi tersebut.</p><div className="progress-track large">{available.map((e,i)=><span key={e.id} className={e.words.every((_,wordNo)=>completed.includes(`${e.id}:${wordNo}`))?'filled':''} title={`Soal ${i+1}`}/>)}</div><div className="topic-path" aria-label="Jalur materi berurutan">{topics.map((t,ti)=>{const open=topicOpen(t);const done=topicScore(t,completed)>=80;return <button key={t} className={`topic-chip ${done?'done':open?'open':'locked'} ${t===selectedTopic?'current':''}`} aria-disabled={!open} title={open?`Nilai ${topicScore(t,completed)}/100`:lockMsg(t)} onClick={()=>{if(!open){setNotice(lockMsg(t));return;}enterTopicLevel(t);}}><span>{done?'✓':open?ti+1:'🔒'}</span>{t}</button>;})}</div></section>
    </>}
    {activeTab==='Mini Games'&&<SnakesAndLadders onSound={playGameSound}/>}
    {activeTab==='Materi'&&<section className="adventure-world-page">
@@ -371,12 +419,12 @@ export default function Home(){
        <div className="map-tree map-tree-one"/><div className="map-tree map-tree-two"/><div className="map-tree map-tree-three"/><div className="map-tree map-tree-four"/>
        {lessonGroups.map((g,i)=>{
         const mastered=studyChapters[i].lessons.length;
-        const houseComplete=false;
-        const houseUnlocked=true;
-        const isCurrent=false;
-        const status='TERBUKA';
-        return <button key={g.title} className={`world-house-node region-${i+1} ${houseComplete?'house-complete':''} ${!houseUnlocked?'house-locked':''} ${isCurrent?'house-current':''}`} style={mapHousePositions[i]} onClick={()=>{setSelectedMaterialIndex(null);setSelectedRegion(i);}} aria-label={`Buka ${studyChapters[i].title}, ${mastered} submateri tersedia`}>
-         <span className="house-node-status">{houseComplete?'✓':!houseUnlocked?'–':isCurrent?'•':'○'} {status}</span>
+        const houseComplete=g.topics.every(t=>topicScore(t,completed)>=80);
+        const houseUnlocked=regionOpen(i);
+        const isCurrent=houseUnlocked&&!houseComplete;
+        const status=houseComplete?'SELESAI':!houseUnlocked?'TERKUNCI':'TERBUKA';
+        return <button key={g.title} className={`world-house-node region-${i+1} ${houseComplete?'house-complete':''} ${!houseUnlocked?'house-locked':''} ${isCurrent?'house-current':''}`} style={mapHousePositions[i]} aria-disabled={!houseUnlocked} onClick={()=>{if(!houseUnlocked){setNotice(lockMsg(g.topics[0]));return;}setSelectedMaterialIndex(null);setSelectedRegion(i);}} aria-label={`Buka ${studyChapters[i].title}, ${mastered} submateri tersedia`}>
+         <span className="house-node-status">{houseComplete?'✓':!houseUnlocked?'🔒':isCurrent?'•':'○'} {status}</span>
          <span className={`region-landmark-icon landmark-${i+1}`} aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
          <span className="node-plate"><strong>Bab {i+1}</strong><small>{g.title}</small><span className="house-node-progress">{mastered} submateri</span></span>
         </button>;
@@ -390,8 +438,8 @@ export default function Home(){
      {selectedMaterialIndex===null ? <>
       <div className={`house-detail-hero region-${selectedRegion+1}`}><div className="house-detail-visual"><div className={`region-landmark-icon region-landmark-large landmark-${selectedRegion+1}`} aria-hidden="true">{String(selectedRegion+1).padStart(2,'0')}</div><div className="house-owl-guide"><Image width={112} height={112} src="/owl-mascot.svg" alt="Lufi, pemandu wilayah materi"/></div></div><div className="house-detail-copy"><span className="section-kicker">BAB {String(selectedRegion+1).padStart(2,'0')}</span><h2>{studyChapters[selectedRegion].title}</h2><p>{studyChapters[selectedRegion].description}</p><div className="house-detail-progress"><div><strong>{studyChapters[selectedRegion].lessons.length}</strong><small>submateri tersedia</small></div><div className="region-progress"><span style={{width:'100%'}}/></div></div></div></div>
       <div className="level-path-heading"><div><span className="section-kicker">BAHAN PEMBELAJARAN</span><h2>Pilih submateri untuk dipelajari</h2><p>Baca penjelasan dan contoh terlebih dahulu, lalu lanjutkan ke latihan Bedah Kalimat.</p></div><span className="library-count">{studyChapters[selectedRegion].lessons.length} submateri</span></div>
-      <div className="study-lesson-list">{studyChapters[selectedRegion].lessons.map((lesson,li)=><button className="study-lesson-card" key={lesson.title} onClick={()=>setSelectedMaterialIndex(li)}><span className="study-lesson-number">{String(li+1).padStart(2,'0')}</span><span className="study-lesson-copy"><strong>{lesson.title}</strong><small>{lesson.content[0]}</small></span><span className="study-lesson-arrow">Baca materi →</span></button>)}</div>
-     </> : (()=>{const lesson=studyChapters[selectedRegion].lessons[selectedMaterialIndex];const practiceTopics=[['Isim, fi‘il, huruf','Mu‘rab dan mabnī','Ma‘rifah dan nakirah','Mufrad, mutsanna, jamak'],['Mubtada’ dan khabar','Khabar mufrad, jumlah, syibh jumlah','Kāna wa akhawātuhā','Inna wa akhawātuhā'],['Fi‘il māḍī, muḍāri‘, amr','Fā‘il dan nā’ib al-fā‘il','Maf‘ūl bih','Maf‘ūl muṭlaq, li-ajlih, fīh','Maf‘ūl muṭlaq, li-ajlih, fīh','Maf‘ūl muṭlaq, li-ajlih, fīh'],['Na‘t dan man‘ūt','‘Aṭaf dan ma‘ṭūf','Taukīd','Badal','Muḍāf dan muḍāf ilaih'],['Huruf jar dan isim majrūr','Fi‘il muḍāri‘ manṣūb','Fi‘il muḍāri‘ majzūm','Ḥāl dan tamyīz','Ḥāl dan tamyīz','Istitsnā’ dan munādā','Istitsnā’ dan munādā']];const practiceTopic=practiceTopics[selectedRegion][selectedMaterialIndex];const hasPractice=topics.includes(practiceTopic);return <article className="study-reader"><div className="study-reader-meta"><span>BAB {String(selectedRegion+1).padStart(2,'0')}</span><span>SUBMATERI {String(selectedMaterialIndex+1).padStart(2,'0')}</span></div><h2>{lesson.title}</h2><div className="study-reader-body">{lesson.content.map((paragraph,pi)=><p key={pi}>{paragraph}</p>)}{lesson.notes&&<div className="study-notes"><strong>Catatan dan contoh</strong><ul>{lesson.notes.map((note,ni)=><li key={ni}>{note}</li>)}</ul></div>}{lesson.arabic&&<div className="study-example"><span>CONTOH KALIMAT BAHASA ARAB</span><strong dir="rtl" lang="ar">{lesson.arabic}</strong>{lesson.translation&&<p>Artinya: {lesson.translation}</p>}</div>}</div><div className="study-reader-actions"><button className="button-secondary" onClick={()=>setSelectedMaterialIndex(Math.max(0,selectedMaterialIndex-1))} disabled={selectedMaterialIndex===0}>← Submateri sebelumnya</button>{hasPractice&&<button className="button-primary" onClick={()=>{setSelectedMaterialIndex(null);enterTopicLevel(practiceTopic);}}>Latihan Bedah Kalimat →</button>}</div><div className="study-reader-pagination"><span>{selectedMaterialIndex+1} dari {studyChapters[selectedRegion].lessons.length} submateri</span><button onClick={()=>setSelectedMaterialIndex(Math.min(studyChapters[selectedRegion].lessons.length-1,selectedMaterialIndex+1))} disabled={selectedMaterialIndex===studyChapters[selectedRegion].lessons.length-1}>Materi berikutnya →</button></div></article>})()}
+      <div className="study-lesson-list">{studyChapters[selectedRegion].lessons.map((lesson,li)=>{const open=lessonOpen(selectedRegion,li);return <button className={`study-lesson-card ${open?'':'lesson-locked'}`} key={lesson.title} aria-disabled={!open} onClick={()=>{if(!open){setNotice(lockMsg(PRACTICE_TOPICS[selectedRegion][li]));return;}setSelectedMaterialIndex(li);}}><span className="study-lesson-number">{open?String(li+1).padStart(2,'0'):'🔒'}</span><span className="study-lesson-copy"><strong>{lesson.title}</strong><small>{open?lesson.content[0]:'Terkunci. Selesaikan materi sebelumnya dengan nilai minimal 80.'}</small></span><span className="study-lesson-arrow">{open?'Baca materi →':'Terkunci'}</span></button>;})}</div>
+     </> : (()=>{const lesson=studyChapters[selectedRegion].lessons[selectedMaterialIndex];const practiceTopics=PRACTICE_TOPICS;;const practiceTopic=practiceTopics[selectedRegion][selectedMaterialIndex];const hasPractice=topics.includes(practiceTopic);return <article className="study-reader"><div className="study-reader-meta"><span>BAB {String(selectedRegion+1).padStart(2,'0')}</span><span>SUBMATERI {String(selectedMaterialIndex+1).padStart(2,'0')}</span></div><h2>{lesson.title}</h2><div className="study-reader-body">{lesson.content.map((paragraph,pi)=><p key={pi}>{paragraph}</p>)}{lesson.notes&&<div className="study-notes"><strong>Catatan dan contoh</strong><ul>{lesson.notes.map((note,ni)=><li key={ni}>{note}</li>)}</ul></div>}{lesson.arabic&&<div className="study-example"><span>CONTOH KALIMAT BAHASA ARAB</span><strong dir="rtl" lang="ar">{lesson.arabic}</strong>{lesson.translation&&<p>Artinya: {lesson.translation}</p>}</div>}</div><div className="study-reader-actions"><button className="button-secondary" onClick={()=>setSelectedMaterialIndex(Math.max(0,selectedMaterialIndex-1))} disabled={selectedMaterialIndex===0}>← Submateri sebelumnya</button>{hasPractice&&<button className="button-primary" onClick={()=>{setSelectedMaterialIndex(null);enterTopicLevel(practiceTopic);}}>Latihan Bedah Kalimat →</button>}</div><div className="study-reader-pagination"><span>{selectedMaterialIndex+1} dari {studyChapters[selectedRegion].lessons.length} submateri</span><button onClick={()=>setSelectedMaterialIndex(Math.min(studyChapters[selectedRegion].lessons.length-1,selectedMaterialIndex+1))} disabled={selectedMaterialIndex===studyChapters[selectedRegion].lessons.length-1||!lessonOpen(selectedRegion,selectedMaterialIndex+1)} title={lessonOpen(selectedRegion,selectedMaterialIndex+1)?undefined:'Selesaikan latihan materi ini dengan nilai minimal 80 untuk membuka materi berikutnya'}>Materi berikutnya →</button></div></article>})()}
     </div>}
    </section>}
    {activeTab==='Jadi Guru'&&<section className="content-panel">

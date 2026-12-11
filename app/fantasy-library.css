@@ -287,3 +287,47 @@ a{color:var(--fl-g700)}
  .world-house-node{width:19% !important}
  .node-plate strong{font-size:14px}.node-plate small{font-size:11px}
 }
+
+/* ===== Dadu 3D & pion realistis ===== */
+.snakes-dice.snakes-dice-3d{background:none !important;border:0 !important;box-shadow:none !important;width:140px !important;height:130px !important;display:grid;place-items:center;margin:8px auto !important;animation:none !important;font-size:0 !important}
+.dice-scene{position:relative;width:84px;height:84px;perspective:520px}
+.dice-scene.is-hopping{animation:dice-hop .85s cubic-bezier(.3,.7,.4,1)}
+@keyframes dice-hop{0%{transform:translateY(0)}30%{transform:translateY(-34px)}55%{transform:translateY(0)}72%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+.dice-tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
+.dice-cube{position:relative;width:84px;height:84px;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.8,.25,1)}
+.dice-face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;border-radius:15px;background:radial-gradient(circle at 30% 25%,#ffffff 0%,#f7f0de 55%,#e2d6b8 100%);box-shadow:inset 0 0 14px rgba(120,90,30,.28),inset 0 0 0 2px rgba(255,255,255,.7);border:1px solid rgba(120,90,30,.35)}
+.face-1{transform:rotateY(0) translateZ(42px)}.face-6{transform:rotateY(180deg) translateZ(42px)}
+.face-2{transform:rotateY(90deg) translateZ(42px)}.face-5{transform:rotateY(-90deg) translateZ(42px)}
+.face-3{transform:rotateX(90deg) translateZ(42px)}.face-4{transform:rotateX(-90deg) translateZ(42px)}
+.pip{place-self:center;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555,#0a0a0a 70%);box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.8)}
+.pip-red{width:20px;height:20px;background:radial-gradient(circle at 35% 30%,#ff6a5a,#b3170d 70%)}
+.dice-shadow{position:absolute;left:50%;bottom:-18px;width:78px;height:16px;margin-left:-39px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%)}
+.snakes-tile{overflow:visible !important}
+.snakes-tile-players{left:50% !important;right:auto !important;top:auto !important;bottom:1px !important;transform:translateX(-50%);display:flex !important;align-items:flex-end;justify-content:center;z-index:6 !important}
+.snakes-pawn{background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;width:clamp(16px,2.1vw,30px) !important;height:auto !important;aspect-ratio:40/60;display:block !important;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));transform-origin:50% 100%}
+.snakes-pawn svg{display:block;width:100%;height:100%;overflow:visible}
+.snakes-pawn+.snakes-pawn{margin-left:-0.55em}
+.snakes-pawn.is-active{animation:pawn-bob 1.1s ease-in-out infinite !important;z-index:2}
+@keyframes pawn-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.snakes-active-pawn,.snakes-score-pawn{background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 48%),radial-gradient(circle at 70% 80%,rgba(0,0,0,.35),rgba(0,0,0,0) 55%) !important;border:2px solid rgba(255,255,255,.9) !important;box-shadow:0 3px 5px rgba(0,0,0,.4) !important}
+
+/* ===== Materi & latihan terkunci ===== */
+.world-house-node[aria-disabled="true"]{cursor:not-allowed}
+.world-house-node[aria-disabled="true"] .node-plate{background:linear-gradient(180deg,#e5ddc8,#c9bf9f)}
+.world-house-node[aria-disabled="true"] .house-node-status{background:#6b5a3a !important;color:#fff0c4 !important}
+.study-lesson-card.lesson-locked{filter:grayscale(.85);opacity:.78;cursor:not-allowed}
+.study-lesson-card.lesson-locked .study-lesson-arrow{background:#8a7a58 !important;color:#fff0c4 !important}
+.topic-path{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.topic-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid #d9b45a;background:linear-gradient(180deg,#fffbe9,#f1dca5);color:var(--fl-g900);font-weight:700;font-size:12.5px;box-shadow:0 3px 0 #b8892c;transition:transform .14s}
+.topic-chip span{display:grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--fl-g800);color:#ffe9a6;font-size:11px;font-weight:800}
+.topic-chip:hover{transform:translateY(-2px)}
+.topic-chip.done{background:linear-gradient(180deg,#dff5c4,#a9de72)}
+.topic-chip.done span{background:#2f9a2a}
+.topic-chip.current{outline:3px solid rgba(43,138,90,.55)}
+.topic-chip.locked{filter:grayscale(.85);opacity:.7;cursor:not-allowed;box-shadow:0 3px 0 #8a7a58}
+.topic-chip.locked span{background:#6b5a3a}
+.page-content>.notice{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;max-width:min(680px,92vw);padding:14px 18px !important;border:2px solid var(--fl-gold) !important;background:linear-gradient(180deg,#fff8e3,#f6e3a8) !important;box-shadow:0 14px 30px rgba(0,0,0,.5) !important;font-weight:700;color:var(--fl-g900) !important;animation:notice-in .25s ease-out}
+@keyframes notice-in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.snakes-tile-players{flex-direction:row !important;flex-wrap:nowrap !important;gap:0 !important;width:max-content;max-width:none;pointer-events:none}
+.snakes-pawn{width:clamp(22px,2.7vw,38px) !important}
+.snakes-pawn+.snakes-pawn{margin-left:-.9em !important}

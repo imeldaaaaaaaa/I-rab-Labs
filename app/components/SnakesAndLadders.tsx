@@ -180,6 +180,48 @@ function LadderArt({ link }: { link: Link }) {
   );
 }
 
+function PawnSvg({ color, id, label }: { color: string; id: number; label: string }) {
+  const g = `pawn-${id}`;
+  return (
+    <svg viewBox="0 0 40 60" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${g}-b`} cx="34%" cy="28%" r="90%">
+          <stop offset="0" stopColor={color} style={{ stopColor: `color-mix(in srgb, ${color} 38%, #ffffff)` }} />
+          <stop offset=".5" stopColor={color} />
+          <stop offset="1" stopColor={color} style={{ stopColor: `color-mix(in srgb, ${color} 55%, #000000)` }} />
+        </radialGradient>
+      </defs>
+      <ellipse cx="20" cy="56" rx="16" ry="3.6" fill="#000" opacity=".38" />
+      <path d="M4 54 Q4 47 12 46 H28 Q36 47 36 54 Q36 57 20 57 Q4 57 4 54Z" fill={`url(#${g}-b)`} stroke="rgba(0,0,0,.35)" strokeWidth=".8" />
+      <path d="M11 47 Q15 31 17.5 25 H22.5 Q25 31 29 47Z" fill={`url(#${g}-b)`} stroke="rgba(0,0,0,.3)" strokeWidth=".8" />
+      <ellipse cx="20" cy="25" rx="10" ry="3.4" fill={`url(#${g}-b)`} stroke="rgba(0,0,0,.3)" strokeWidth=".8" />
+      <circle cx="20" cy="14.5" r="10" fill={`url(#${g}-b)`} stroke="rgba(0,0,0,.3)" strokeWidth=".8" />
+      <ellipse cx="16.2" cy="10.6" rx="4" ry="2.8" fill="#fff" opacity=".55" />
+      <path d="M13 47 Q15 38 17 33" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".3" />
+      <text x="20" y="42" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" stroke="rgba(0,0,0,.35)" strokeWidth=".6" fontFamily="Georgia,serif">{label}</text>
+    </svg>
+  );
+}
+const DICE_BASE: Record<number, [number, number]> = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function DiceCube({ value, spin, rolling }: { value: number; spin: number; rolling: boolean }) {
+  const [bx, by] = DICE_BASE[value] ?? [0, 0];
+  return (
+    <div className={`dice-scene ${rolling ? 'is-hopping' : ''}`}>
+      <div className="dice-tilt">
+        <div className="dice-cube" style={{ transform: `rotateX(${bx + 720 * spin}deg) rotateY(${by + 720 * spin}deg)` }}>
+          {[1, 2, 3, 4, 5, 6].map((face) => (
+            <div key={face} className={`dice-face face-${face}`}>
+              {Array.from({ length: 9 }, (_, cell) => <span key={cell} className={PIPS[face].includes(cell) ? (face === 1 ? 'pip pip-red' : 'pip') : 'pip-empty'} />)}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="dice-shadow" />
+    </div>
+  );
+}
+
 function ladderRungs(link: Link) {
   const start = tilePoint(link.from);
   const end = tilePoint(link.to);
@@ -204,6 +246,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
   const [started, setStarted] = useState(false);
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
   const [dice, setDice] = useState(1);
+  const [diceSpin, setDiceSpin] = useState(0);
   const [rolling, setRolling] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState<Question | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -217,7 +260,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
   const currentPlayer = players[currentPlayerIndex];
   const ladderFrom = useMemo(() => new Map<number, number>(LADDERS.map((link) => [link.from, link.to] as const)), []);
   const snakeFrom = useMemo(() => new Map<number, number>(SNAKES.map((link) => [link.from, link.to] as const)), []);
-  const playerOnTile = (tile: number) => players.filter((player) => player.position === tile);
+  const playerOnTile = (tile: number) => players.filter((player) => player.position === tile || (tile === 1 && player.position === 0));
 
   useEffect(() => () => {
     if (rollTimerRef.current !== null) window.clearTimeout(rollTimerRef.current);
@@ -257,6 +300,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
     if (!currentPlayer || rolling || activeQuestion || winner) return;
     const rolled = Math.floor(Math.random() * 6) + 1;
     setDice(rolled);
+    setDiceSpin((value) => value + 1);
     setRolling(true);
     onSound?.('dice');
     rollTimerRef.current = window.setTimeout(() => {
@@ -414,7 +458,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
                       {tile === 100 && <span className="snakes-tile-finish">FINISH</span>}
                       {ladder && <span className="snakes-tile-event ladder-event" title={`Tangga ke ${ladder}`}>↗</span>}
                       {snake && <span className="snakes-tile-event snake-event" title={`Ular ke ${snake}`}>↘</span>}
-                      <div className="snakes-tile-players">{tilePlayers.map((player) => <span key={player.id} className="snakes-pawn" style={{ background: player.color }} title={player.name}>{player.name.slice(0, 1).toUpperCase()}</span>)}</div>
+                      <div className="snakes-tile-players">{tilePlayers.map((player) => <span key={player.id} className={`snakes-pawn ${currentPlayer?.id === player.id ? 'is-active' : ''}`} title={player.name}><PawnSvg color={player.color} id={player.id} label={player.name.slice(0, 1).toUpperCase()} /></span>)}</div>
                     </div>;
                   })}
                 </div>
@@ -442,7 +486,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
               ) : (
                 <div className="snakes-dice-panel">
                   <div className="snakes-turn-indicator"><span className="snakes-active-pawn" style={{ background: currentPlayer?.color }}>{currentPlayer?.name?.slice(0, 1).toUpperCase() || 'P'}</span><div><small>GILIRAN SEKARANG</small><strong>{currentPlayer?.name}</strong><em>{currentPlayer?.position === 0 ? 'Mulai dari garis start' : `Kotak ${currentPlayer?.position}`}</em></div></div>
-                  <div className={`snakes-dice ${rolling ? 'is-rolling' : ''}`} aria-label={`Dadu menunjukkan ${dice}`}>{['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][dice - 1]}</div>
+                  <div className={`snakes-dice snakes-dice-3d ${rolling ? 'is-rolling' : ''}`} aria-label={`Dadu menunjukkan ${dice}`} role="img"><DiceCube value={dice} spin={diceSpin} rolling={rolling} /></div>
                   <button className="button-primary snakes-roll-button" disabled={rolling} onClick={rollDice}>{rolling ? 'Mengocok dadu...' : 'Lempar dadu'} <span>🎲</span></button>
                   <p className="snakes-dice-help">Lempar dadu, bergerak ke kotak tujuan, lalu jawab tantangan i‘rab.</p>
                   <div className="snakes-score-list"><strong>Urutan pemain</strong>{players.map((player, index) => <div key={player.id} className={index === currentPlayerIndex ? 'is-current' : ''}><span className="snakes-score-pawn" style={{ background: player.color }}>{player.name.slice(0, 1).toUpperCase()}</span><span>{player.name}<small>{player.position === 0 ? 'Start' : `Kotak ${player.position}`}</small></span><b>{player.score} pts</b></div>)}</div>
