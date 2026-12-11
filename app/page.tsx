@@ -117,63 +117,76 @@ export default function Home(){
  }
  function startAmbientMusic(context:AudioContext){
   stopAmbientMusic();
+  // Backsound ceria: C mayor, 120 BPM, progresi C - G - Am - F (bersemangat dan menyenangkan)
   const master=context.createGain();
   master.gain.setValueAtTime(0,context.currentTime);
-  master.gain.linearRampToValueAtTime(.42,context.currentTime+2.4);
-  const tone=context.createBiquadFilter();tone.type='lowpass';tone.frequency.value=2600;tone.Q.value=.4;
-  const dry=context.createGain();dry.gain.value=.7;
-  const wet=context.createGain();wet.gain.value=.55;
+  master.gain.linearRampToValueAtTime(.4,context.currentTime+1.2);
+  const tone=context.createBiquadFilter();tone.type='lowpass';tone.frequency.value=5200;
+  const dry=context.createGain();dry.gain.value=.85;
+  const wet=context.createGain();wet.gain.value=.22;
   const reverb=context.createConvolver();
-  const length=Math.floor(context.sampleRate*2.8);const impulse=context.createBuffer(2,length,context.sampleRate);
-  for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.6);}
+  const length=Math.floor(context.sampleRate*1.4);const impulse=context.createBuffer(2,length,context.sampleRate);
+  for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.8);}
   reverb.buffer=impulse;
   tone.connect(dry);tone.connect(reverb);reverb.connect(wet);dry.connect(master);wet.connect(master);master.connect(context.destination);
   musicMasterRef.current=master;
-  // Harmoni lembut bernuansa timur-tengah (D minor harmonik): Dm - Gm - Bb - A
-  const chords=[[146.83,220,293.66],[196,233.08,293.66],[174.61,233.08,293.66],[138.59,220,277.18]];
-  const bass=[73.42,98,116.54,110];
-  const scale=[293.66,329.63,349.23,392,440,466.16,554.37,587.33,659.25,698.46];
+  const noiseBuffer=context.createBuffer(1,Math.floor(context.sampleRate*.25),context.sampleRate);
+  {const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}
+  const chords=[[261.63,329.63,392],[196,246.94,293.66],[220,261.63,329.63],[174.61,220,261.63]];
+  const bassRoot=[130.81,98,110,87.31];
+  const melodyNotes=[523.25,587.33,659.25,783.99,880,1046.5];
+  const phrases:Array<Array<number|null>>=[
+   [2,null,3,2,1,2,0,null],
+   [0,1,2,null,3,4,3,2],
+   [2,2,3,4,3,2,1,0],
+   [3,null,2,1,2,3,4,null],
+   [4,3,2,3,4,null,5,4],
+   [2,3,4,null,4,3,2,0],
+   [0,2,3,2,4,3,2,1],
+   [3,4,5,null,4,3,2,null]
+  ];
   const track=(node:OscillatorNode)=>{musicNodesRef.current.push(node);node.onended=()=>{musicNodesRef.current=musicNodesRef.current.filter(n=>n!==node);};};
-  const pad=(frequencies:number[],duration:number)=>{
-   const now=context.currentTime;
-   frequencies.forEach((frequency,index)=>[-7,7].forEach(detune=>{
-    const oscillator=context.createOscillator();const filter=context.createBiquadFilter();const gain=context.createGain();
-    oscillator.type=index===0?'sine':'triangle';oscillator.frequency.value=frequency;oscillator.detune.value=detune;
-    filter.type='lowpass';filter.frequency.value=820;
-    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.034,now+1.8);gain.gain.linearRampToValueAtTime(.0001,now+duration);
-    oscillator.connect(filter);filter.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.1);track(oscillator);
-   }));
+  const tone1=(type:OscillatorType,frequency:number,start:number,duration:number,volume:number,attack=.008)=>{
+   const oscillator=context.createOscillator();const gain=context.createGain();
+   oscillator.type=type;oscillator.frequency.value=frequency;
+   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+attack);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   oscillator.connect(gain);gain.connect(tone);oscillator.start(start);oscillator.stop(start+duration+.05);track(oscillator);
   };
-  const bassNote=(frequency:number,duration:number)=>{
-   const now=context.currentTime;const oscillator=context.createOscillator();const gain=context.createGain();
-   oscillator.type='sine';oscillator.frequency.value=frequency;
-   gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.09,now+.25);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-   oscillator.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.05);track(oscillator);
+  const noiseHit=(start:number,duration:number,volume:number,highpass:number)=>{
+   const source=context.createBufferSource();const filter=context.createBiquadFilter();const gain=context.createGain();
+   source.buffer=noiseBuffer;filter.type='highpass';filter.frequency.value=highpass;
+   gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   source.connect(filter);filter.connect(gain);gain.connect(tone);source.start(start);source.stop(start+duration+.02);
   };
-  const pluck=(frequency:number,duration:number,volume:number)=>{
-   const now=context.currentTime;
-   [['sine',1,1],['triangle',2,.25]].forEach(([type,multiple,share])=>{
-    const oscillator=context.createOscillator();const gain=context.createGain();
-    oscillator.type=type as OscillatorType;oscillator.frequency.value=frequency*(multiple as number);
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume*(share as number),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-    oscillator.connect(gain);gain.connect(tone);oscillator.start(now);oscillator.stop(now+duration+.05);track(oscillator);
-   });
+  const kick=(start:number)=>{
+   const oscillator=context.createOscillator();const gain=context.createGain();
+   oscillator.type='sine';oscillator.frequency.setValueAtTime(140,start);oscillator.frequency.exponentialRampToValueAtTime(48,start+.12);
+   gain.gain.setValueAtTime(.34,start);gain.gain.exponentialRampToValueAtTime(.0001,start+.2);
+   oscillator.connect(gain);gain.connect(tone);oscillator.start(start);oscillator.stop(start+.25);track(oscillator);
   };
-  const arpeggio=[0,1,2,1,2,1,0,2];
-  let beat=0;let chordIndex=0;
+  let beat=0;
   const tick=()=>{
-   const step=beat%8;
-   if(step===0){chordIndex=Math.floor(beat/8)%chords.length;pad(chords[chordIndex],6.2);bassNote(bass[chordIndex],3.6);}
-   if(Math.random()<.82){
-    const chord=chords[chordIndex];
-    const useScale=Math.random()<.28;
-    const frequency=useScale?scale[Math.floor(Math.random()*scale.length)]:chord[arpeggio[step]]*2;
-    pluck(frequency,step%4===0?1.5:.95,step%4===0?.07:.05);
+   const now=context.currentTime+.02;
+   const step=beat%8;const bar=Math.floor(beat/8);const chordIndex=bar%4;const chord=chords[chordIndex];
+   if(step===0){chord.forEach(frequency=>tone1('triangle',frequency,now,1.9,.028,.12));}
+   // bass melompat
+   if(step===0||step===3||step===4||step===6){const octave=step===3||step===6?2:1;tone1('triangle',bassRoot[chordIndex]*octave,now,.28,.2);}
+   // perkusi ringan
+   if(step===0||step===4)kick(now);
+   if(step===2||step===6)noiseHit(now,.11,.075,1700);
+   noiseHit(now,.045,step%2===1?.035:.02,7000);
+   // melodi ceria
+   const phrase=phrases[(bar%8)];const note=phrase[step];
+   if(note!==null&&note!==undefined){
+    tone1('triangle',melodyNotes[note],now,.34,.12);
+    tone1('sine',melodyNotes[note]*2,now,.2,.03);
    }
-   if(step===4)bassNote(bass[chordIndex]*1.5,1.6);
+   // kilau lonceng di awal birama
+   if(step===0)tone1('sine',chord[2]*4,now+.01,.7,.02);
+   if(step===4&&bar%2===1)tone1('sine',chord[1]*4,now,.5,.018);
    beat+=1;
   };
-  tick();musicIntervalRef.current=window.setInterval(tick,520);
+  tick();musicIntervalRef.current=window.setInterval(tick,250);
  }
  function playTone(frequency:number,duration:number,wave:OscillatorType='sine',volume=.045,delay=0){
   if(!soundEnabled)return;const context=getAudioContext();if(!context)return;

@@ -20,7 +20,7 @@ Tema visual baru mengikuti mockup: perpustakaan fantasi, panel perkamen, papan h
 
 ## Revisi 4
 - **Kunci berurutan:** peta materi, daftar submateri, dan latihan Bedah I'rab terbuka berurutan. Materi/latihan berikutnya baru terbuka setelah materi sebelumnya mencapai nilai minimal 80 (memakai `topicScore` dan `topicUnlocked` yang sudah ada di `data/curriculum.ts`, tanpa mengubahnya). Akun Guru/Admin tetap bisa mengakses semua. Pesan penguncian muncul sebagai toast; ada jalur topik berurutan (centang/angka/gembok) di halaman Bedah Kalimat.
-- **Backsound:** musik latar sintetis (pad, bass, petikan, gema) menyala otomatis pada interaksi pertama (syarat browser), dapat dimatikan lewat tombol Musik, pilihan tersimpan di browser, dan otomatis jeda saat tab disembunyikan.
+- **Backsound:** musik latar sintetis ceria (C mayor, 120 BPM, progresi C-G-Am-F: melodi bouncy, bass melompat, perkusi ringan) menyala otomatis pada interaksi pertama (syarat browser), dapat dimatikan lewat tombol Musik, pilihan tersimpan di browser, dan otomatis jeda saat tab disembunyikan.
 - **Ular Tangga:** dadu kubus 3D berputar dan memantul sesuai angka yang keluar; pion bergaya bidak catur dengan warna pemain, mulai dari kotak START, bergoyang saat gilirannya.
 
 ## Tidak berubah
