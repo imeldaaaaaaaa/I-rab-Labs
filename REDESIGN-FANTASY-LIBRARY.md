@@ -8,8 +8,13 @@ Tema visual baru mengikuti mockup: perpustakaan fantasi, panel perkamen, papan h
 - `public/bg-library.svg`, `public/island-hero.svg`: latar perpustakaan dan pulau hero.
 - `app/layout.tsx`: hanya menambah satu baris import CSS.
 
+## Revisi 2
+- Ular Tangga: papan 100 kotak berwarna seperti papan asli, tangga kayu dan ular bergaris berkepala/berlidah (`SnakesAndLadders.tsx`, hanya tampilan; aturan, posisi ular/tangga, dan soal tetap).
+- Menu **Beranda** baru: hero, progres, penjelasan bahwa tanpa login progres tidak tersimpan di akun, dan pintasan. Halaman lain tidak lagi menampilkan hero di atasnya.
+- Setiap pindah menu/bab/submateri/soal, halaman otomatis scroll ke atas; saat permainan dimulai, layar langsung ke papan.
+
 ## Tidak berubah
-Materi, soal, kunci jawaban, alur masuk/login, API, database, dan logika progres (`data/`, `lib/`, `app/api/`, `app/page.tsx`, `app/components/`).
+Materi, soal, kunci jawaban, alur masuk/login, API, database, dan logika progres (`data/`, `lib/`, `app/api/`). `app/page.tsx` hanya ditambah menu Beranda, catatan login, dan scroll otomatis..
 
 ## Rollback
 Hapus baris `import './fantasy-library.css';` di `app/layout.tsx`.

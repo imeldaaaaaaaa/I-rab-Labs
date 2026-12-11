@@ -126,6 +126,60 @@ function tilePoint(tile: number) {
   return { x: column * 100 + 50, y: row * 100 + 50 };
 }
 
+const SNAKE_COLORS: Array<[string, string]> = [['#2f9e44', '#a6e07a'], ['#d6342c', '#f7a85a'], ['#7b3fb8', '#c79df0'], ['#2478c8', '#8cc8f5'], ['#e8801c', '#ffd27a'], ['#16988a', '#8ae6d4']];
+function snakePoints(link: Link) {
+  const s = tilePoint(link.from); const e = tilePoint(link.to);
+  const dx = e.x - s.x; const dy = e.y - s.y; const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const nx = -dy / len; const ny = dx / len;
+  const waves = Math.max(2, Math.round(len / 150)); const amp = Math.min(48, len * 0.14);
+  const N = 40;
+  return Array.from({ length: N + 1 }, (_, i) => {
+    const t = i / N; const envelope = Math.min(1, t * 5, (1 - t) * 5);
+    const off = Math.sin(t * waves * Math.PI) * amp * envelope;
+    return { x: s.x + dx * t + nx * off, y: s.y + dy * t + ny * off };
+  });
+}
+function SnakeArt({ link, index }: { link: Link; index: number }) {
+  const pts = snakePoints(link); const N = pts.length - 1; const [base, light] = SNAKE_COLORS[index % SNAKE_COLORS.length];
+  const head = pts[0]; const next = pts[2];
+  const angle = (Math.atan2(head.y - next.y, head.x - next.x) * 180) / Math.PI;
+  const width = (i: number) => 26 - 17 * (i / N);
+  return (
+    <g className="snakes-art-snake">
+      <g transform="translate(4 6)" opacity=".28">{pts.slice(1).map((p, i) => <line key={i} x1={pts[i].x} y1={pts[i].y} x2={p.x} y2={p.y} stroke="#000" strokeWidth={width(i)} strokeLinecap="round"/>)}</g>
+      {pts.slice(1).map((p, i) => <line key={`o${i}`} x1={pts[i].x} y1={pts[i].y} x2={p.x} y2={p.y} stroke="#14290f" strokeWidth={width(i) + 5} strokeLinecap="round"/>)}
+      {pts.slice(1).map((p, i) => <line key={`b${i}`} x1={pts[i].x} y1={pts[i].y} x2={p.x} y2={p.y} stroke={Math.floor(i / 2) % 2 === 0 ? base : light} strokeWidth={width(i)} strokeLinecap="round"/>)}
+      {pts.slice(1).map((p, i) => <line key={`h${i}`} x1={pts[i].x} y1={pts[i].y} x2={p.x} y2={p.y} stroke="#fff" strokeOpacity=".28" strokeWidth={width(i) * 0.25} strokeLinecap="round" transform="translate(-2 -3)"/>)}
+      <g transform={`translate(${head.x} ${head.y}) rotate(${angle})`}>
+        <path d="M18 0 L38 0 M38 0 L47 -6 M38 0 L47 6" stroke="#e0202c" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+        <ellipse cx="2" cy="0" rx="24" ry="19" fill="#14290f"/>
+        <ellipse cx="2" cy="0" rx="21" ry="16" fill={base}/>
+        <ellipse cx="6" cy="0" rx="13" ry="9" fill={light} opacity=".55"/>
+        <circle cx="9" cy="-9" r="6.5" fill="#fff" stroke="#14290f" strokeWidth="1.5"/><circle cx="9" cy="9" r="6.5" fill="#fff" stroke="#14290f" strokeWidth="1.5"/>
+        <circle cx="11" cy="-9" r="3.2" fill="#111"/><circle cx="11" cy="9" r="3.2" fill="#111"/>
+        <circle cx="19" cy="-4" r="1.6" fill="#14290f"/><circle cx="19" cy="4" r="1.6" fill="#14290f"/>
+      </g>
+    </g>
+  );
+}
+function LadderArt({ link }: { link: Link }) {
+  const s = tilePoint(link.from); const e = tilePoint(link.to);
+  const dx = e.x - s.x; const dy = e.y - s.y; const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const px = (-dy / len) * 15; const py = (dx / len) * 15;
+  const rungs = Math.max(3, Math.floor(len / 36));
+  const rails = [[s.x - px, s.y - py, e.x - px, e.y - py], [s.x + px, s.y + py, e.x + px, e.y + py]];
+  return (
+    <g className="snakes-art-ladder">
+      <g transform="translate(5 7)" opacity=".28" stroke="#000" strokeLinecap="round">{rails.map((r, i) => <line key={i} x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]} strokeWidth="10"/>)}</g>
+      {Array.from({ length: rungs }, (_, i) => { const t = (i + 0.7) / (rungs + 0.4); const x = s.x + dx * t; const y = s.y + dy * t; return <line key={`r${i}`} x1={x - px} y1={y - py} x2={x + px} y2={y + py} stroke="#5a3210" strokeWidth="9" strokeLinecap="round"/>; })}
+      {rails.map((r, i) => <line key={`ro${i}`} x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]} stroke="#5a3210" strokeWidth="13" strokeLinecap="round"/>)}
+      {Array.from({ length: rungs }, (_, i) => { const t = (i + 0.7) / (rungs + 0.4); const x = s.x + dx * t; const y = s.y + dy * t; return <line key={`rr${i}`} x1={x - px} y1={y - py} x2={x + px} y2={y + py} stroke="#d9a050" strokeWidth="5.5" strokeLinecap="round"/>; })}
+      {rails.map((r, i) => <line key={`rl${i}`} x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]} stroke="#b9772e" strokeWidth="8" strokeLinecap="round"/>)}
+      {rails.map((r, i) => <line key={`rh${i}`} x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]} stroke="#f0c47a" strokeWidth="2.5" strokeLinecap="round" transform="translate(-1.5 -1.5)"/>)}
+    </g>
+  );
+}
+
 function ladderRungs(link: Link) {
   const start = tilePoint(link.from);
   const end = tilePoint(link.to);
@@ -158,6 +212,7 @@ export default function SnakesAndLadders({ onSound }: Props) {
   const [winner, setWinner] = useState<Player | null>(null);
   const [lastLanding, setLastLanding] = useState<number | null>(null);
   const rollTimerRef = useRef<number | null>(null);
+  useEffect(() => { if (started) document.querySelector('.snakes-game-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [started]);
 
   const currentPlayer = players[currentPlayerIndex];
   const ladderFrom = useMemo(() => new Map<number, number>(LADDERS.map((link) => [link.from, link.to] as const)), []);
@@ -343,22 +398,16 @@ export default function SnakesAndLadders({ onSound }: Props) {
               <div className="snakes-board-legend"><span><i className="legend-ladder"/> Tangga</span><span><i className="legend-snake"/> Ular</span><span><i className="legend-player"/> Pion pemain</span></div>
               <div className="snakes-board-wrap">
                 <svg className="snakes-board-links" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-                  {LADDERS.map((link) => {
-                    const start = tilePoint(link.from); const end = tilePoint(link.to); const dx = end.x - start.x; const dy = end.y - start.y; const length = Math.sqrt(dx * dx + dy * dy) || 1; const px = (-dy / length) * 11; const py = (dx / length) * 11;
-                    return <g key={`ladder-${link.from}`} className="snakes-svg-ladder"><line x1={start.x - px} y1={start.y - py} x2={end.x - px} y2={end.y - py}/><line x1={start.x + px} y1={start.y + py} x2={end.x + px} y2={end.y + py}/>{ladderRungs(link).map((rung, index) => <line key={index} x1={rung.x1} y1={rung.y1} x2={rung.x2} y2={rung.y2}/>)}</g>;
-                  })}
-                  {SNAKES.map((link) => {
-                    const start = tilePoint(link.from); const end = tilePoint(link.to); const midX = (start.x + end.x) / 2 + (end.y - start.y) * .16; const midY = (start.y + end.y) / 2 - (end.x - start.x) * .16;
-                    return <g key={`snake-${link.from}`} className="snakes-svg-snake"><path d={`M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}`}/><circle cx={start.x} cy={start.y} r="17"/><circle className="snake-eye" cx={start.x - 5} cy={start.y - 4} r="3"/><circle className="snake-eye" cx={start.x + 5} cy={start.y - 4} r="3"/></g>;
-                  })}
+                  {LADDERS.map((link) => <LadderArt key={`ladder-${link.from}`} link={link} />)}
+                  {SNAKES.map((link, index) => <SnakeArt key={`snake-${link.from}`} link={link} index={index} />)}
                 </svg>
                 <div className="snakes-board-grid">
-                  {BOARD_TILES.map((tile) => {
+                  {BOARD_TILES.map((tile, tileIndex) => {
                     const level = Math.ceil(tile / 10);
                     const ladder = ladderFrom.get(tile);
                     const snake = snakeFrom.get(tile);
                     const tilePlayers = playerOnTile(tile);
-                    return <div key={tile} className={`snakes-tile tier-${level} ${tile === lastLanding ? 'tile-last-landing' : ''} ${tile === 100 ? 'tile-finish' : ''}`}>
+                    return <div key={tile} className={`snakes-tile tier-${level} tc-${((tileIndex % 10) + Math.floor(tileIndex / 10) * 2) % 5} ${tile === lastLanding ? 'tile-last-landing' : ''} ${tile === 100 ? 'tile-finish' : ''}`}>
                       <span className="snakes-tile-number">{tile}</span>
                       <span className="snakes-tile-question" aria-label="Ada pertanyaan">?</span>
                       {tile === 1 && <span className="snakes-tile-start">START</span>}
