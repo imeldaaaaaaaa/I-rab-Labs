@@ -1,0 +1,225 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap');
+/* I'rab Labs — Fantasy Library redesign (presentation only).
+   Tidak mengubah materi, soal, alur masuk, API, atau database. */
+:root{
+ --fl-g950:#0a2c1e;--fl-g900:#0f3d2b;--fl-g800:#17543a;--fl-g700:#1f7048;--fl-g600:#2b8a5a;
+ --fl-gold:#e2b04a;--fl-gold-hi:#ffe08a;--fl-gold-lo:#a8721a;
+ --fl-parch:#fff6dc;--fl-parch2:#f4e1b0;--fl-ink:#2b2110;--fl-brown:#5a3a14;
+ --fl-serif:'Lora','Georgia','Times New Roman',serif;--fl-sans:'Nunito','DM Sans',Arial,sans-serif;
+ --fl-panel:linear-gradient(180deg,#fff8e3 0%,#f6e6b8 100%);
+ --fl-panel-shadow:inset 0 0 0 3px #fff4cc,inset 0 0 38px rgba(176,128,40,.20),0 3px 0 #b8892c,0 16px 30px rgba(10,30,15,.38);
+}
+body{background:#27492c url('/bg-library.svg') center top/cover fixed no-repeat !important;color:var(--fl-ink);font-family:var(--fl-sans);font-size:15px}
+h1,h2,h3,.brand strong{font-family:var(--fl-serif)}
+
+/* ===== Navigasi atas (menggantikan sidebar) ===== */
+.app-shell{display:block !important}
+.sidebar{position:sticky !important;inset:auto !important;top:0;width:auto !important;height:68px !important;min-height:0 !important;flex-direction:row !important;align-items:center;gap:14px;padding:0 22px !important;z-index:30;
+ background:linear-gradient(180deg,#14573b,#0a301f) !important;border:0 !important;border-bottom:3px solid var(--fl-gold) !important;border-radius:0 0 22px 22px;
+ box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.4) !important;color:#f8e9bb}
+.sidebar .brand{padding:0 !important;gap:10px;flex:none}
+.brand-owl{width:48px !important;height:48px !important;border-radius:50% !important;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b04a) !important;border:2px solid var(--fl-gold-hi) !important;box-shadow:0 3px 8px rgba(0,0,0,.35) !important;display:grid;place-items:center;overflow:hidden}
+.brand-owl img{width:44px !important;height:44px !important;object-fit:contain;filter:none !important;margin-top:4px}
+.brand strong{color:#fff1c2 !important;font-size:20px !important;letter-spacing:0 !important;line-height:1}
+.brand-green{color:var(--fl-gold-hi) !important}
+.brand small{color:#e6cf8f !important;letter-spacing:2px !important;font-size:8px !important}
+.sidebar-label,.sidebar-spacer,.sidebar-note,.sidebar-footer{display:none !important}
+.nav-list{display:flex !important;flex-direction:row;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;padding:6px 4px}
+.nav-list::-webkit-scrollbar{display:none}
+.nav-item{flex:none;width:auto !important;height:42px !important;padding:0 15px !important;border-radius:999px !important;border:2px solid transparent !important;background:transparent !important;color:#f6e7b8 !important;font-weight:700;font-size:14px;box-shadow:none !important;white-space:nowrap;transition:transform .15s,background .15s}
+.nav-item:hover{background:rgba(255,224,138,.14) !important;transform:translateY(-2px)}
+.nav-item.active{background:linear-gradient(180deg,#fff0b8,#e2b04a) !important;border-color:#fff3c4 !important;color:#3b2a14 !important;box-shadow:0 3px 0 var(--fl-gold-lo),0 8px 14px rgba(0,0,0,.35) !important}
+.nav-item .icon{background:none !important;box-shadow:none !important;color:inherit !important;width:auto !important;height:auto !important}
+.nav-game-tag{background:#d33b2c !important;color:#fff !important;border-radius:999px;font-size:9px !important;padding:2px 6px !important}
+.main-area{margin-left:0 !important}
+.topbar{position:sticky;top:68px !important;margin:14px auto 0;max-width:1380px;width:calc(100% - 48px);height:52px !important;border-radius:16px !important;padding:0 18px !important;
+ background:linear-gradient(180deg,rgba(255,248,224,.94),rgba(246,230,184,.94)) !important;border:2px solid var(--fl-gold) !important;box-shadow:inset 0 0 0 2px #fff4cc,0 8px 18px rgba(10,30,15,.35) !important;backdrop-filter:none !important}
+.breadcrumb,.breadcrumb span{color:#7a5a24 !important}.breadcrumb strong{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.level-pill,.guest-pill,.user-chip,.topbar button:not(.button-primary){background:#fff3cf !important;border:2px solid #d9b45a !important;color:var(--fl-g900) !important;border-radius:999px !important;box-shadow:0 2px 0 #b8892c !important}
+.page-content{max-width:1380px !important;padding:22px 24px 30px !important}
+
+/* ===== Panel perkamen ===== */
+.sentence-card,.analysis-card,.content-panel,.stat-card,.adventure-progress-card,.guest-banner,.lesson-card,.admin-card,.progress-hero,.world-map-shell,.world-guide-card,.teacher-status-card,.contact-email-card,.house-detail-hero,.study-lesson-card,.sidebar-note,.empty-state,.notice,.main-footer,.review-nav{
+ background:var(--fl-panel) !important;border:2px solid var(--fl-gold) !important;border-radius:20px !important;box-shadow:var(--fl-panel-shadow) !important;color:var(--fl-ink) !important;backdrop-filter:none !important}
+.stat-card:hover,.lesson-card:hover,.study-lesson-card:hover,.admin-card:hover{transform:translateY(-4px) rotate(-.2deg);box-shadow:var(--fl-panel-shadow),0 0 0 3px rgba(255,224,138,.5) !important}
+.main-footer{margin-top:22px;text-align:center;color:#6b4d1c !important}
+.section-kicker,.sidebar-label{color:#9a6b1d !important;letter-spacing:2px;font-weight:800}
+.section-heading h2,.progress-section h2,.content-panel h2,.world-page-heading h2{font-family:var(--fl-serif) !important;color:var(--fl-g900) !important;text-shadow:0 1px 0 #fff6d8}
+.content-panel p,.panel-intro,.stat-card small,.world-page-heading p{color:#6a5326 !important}
+.library-count,.source-tag,.topic-tag,.welcome-pill{background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:999px !important;box-shadow:0 2px 0 #072216 !important;font-weight:800}
+.text-button{color:var(--fl-g800) !important;font-weight:800}
+
+/* ===== Tombol ===== */
+.button-primary,.button-check,.celebration-continue,.contact-email-button{background:linear-gradient(180deg,#2b8a5a 0%,#17543a 55%,#0f3d2b 100%) !important;color:#fff0bf !important;border:2px solid var(--fl-gold) !important;border-radius:14px !important;font-family:var(--fl-serif);font-weight:700;letter-spacing:.2px;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 4px 0 #072216,0 10px 18px rgba(0,0,0,.35) !important;text-shadow:0 1px 0 rgba(0,0,0,.4);transition:transform .12s,box-shadow .12s,filter .12s}
+.button-primary:hover,.button-check:hover,.celebration-continue:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 7px 0 #072216,0 16px 24px rgba(0,0,0,.4) !important}
+.button-primary:active,.button-check:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 1px 0 #072216 !important}
+.button-secondary,.adventure-map-button{background:linear-gradient(180deg,#fffbe9,#f1dca5) !important;color:var(--fl-g900) !important;border:2px solid var(--fl-gold) !important;border-radius:14px !important;font-family:var(--fl-serif);font-weight:700;box-shadow:inset 0 2px 0 #fff,0 4px 0 #b8892c,0 8px 14px rgba(0,0,0,.25) !important;transition:transform .12s}
+.button-secondary:hover,.adventure-map-button:hover{transform:translateY(-3px)}
+
+/* ===== Hero beranda ===== */
+.welcome-hero.adventure-hero{background:none !important;border:0 !important;box-shadow:none !important;overflow:visible !important;display:grid !important;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:0 !important;min-height:430px}
+.welcome-hero.adventure-hero:before,.welcome-hero.adventure-hero:after{display:none !important}
+.adventure-copy{background:var(--fl-panel) !important;border:2px solid var(--fl-gold) !important;border-radius:24px !important;box-shadow:var(--fl-panel-shadow) !important;padding:30px 30px 26px !important;position:relative;z-index:2;text-align:center}
+.adventure-hero .welcome-copy h1{font-family:var(--fl-serif) !important;color:var(--fl-g900) !important;font-size:clamp(30px,3.4vw,46px) !important;line-height:1.1;text-shadow:0 2px 0 #fff6d8}
+.adventure-hero .welcome-copy h1 em{display:block;color:var(--fl-g700) !important;font-style:normal;font-size:1.18em}
+.adventure-hero .welcome-copy>p{color:#6a5326 !important;font-size:15px}
+.adventure-hero .welcome-actions{justify-content:center}
+.adventure-hero .welcome-tags{justify-content:center}.adventure-hero .welcome-tags span{background:#fff3cf !important;border:2px solid #d9b45a !important;color:#6a4a14 !important;border-radius:999px;font-weight:700}
+.adventure-art{position:relative;min-height:420px !important;background:url('/island-hero.svg') center 40%/contain no-repeat !important;border:0 !important;box-shadow:none !important;animation:fl-island 7s ease-in-out infinite}
+.adventure-art:before,.adventure-art:after,.adventure-art .owl-glow,.adventure-art .floating-book{display:none !important}
+.adventure-art img{position:absolute !important;left:12% !important;top:2% !important;width:min(300px,42%) !important;height:auto !important;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35)) !important;animation:fl-float 4.2s ease-in-out infinite;z-index:3}
+.adventure-art .mascot-bubble{background:#fff6dc !important;border:2px solid var(--fl-gold) !important;color:var(--fl-g900) !important;border-radius:16px !important;font-family:var(--fl-serif);font-weight:700;box-shadow:0 6px 12px rgba(0,0,0,.3) !important}
+.adventure-art .art-spark{color:var(--fl-gold-hi) !important;text-shadow:0 0 12px #ffe08a;animation:fl-twinkle 2.4s ease-in-out infinite}
+@keyframes fl-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+@keyframes fl-island{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fl-twinkle{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+
+.adventure-progress-card{margin-top:18px}
+.adventure-level-emblem{background:radial-gradient(circle at 35% 25%,#ffe9a6,#e2b04a 60%,#a8721a) !important;color:#3b2a14 !important;border:3px solid #fff0b8 !important;border-radius:50% !important;box-shadow:0 5px 0 #8a5a10,0 10px 16px rgba(0,0,0,.3) !important;clip-path:none !important}
+.adventure-level-emblem span{color:#6b4410 !important}.adventure-level-emblem strong{color:#3b2a14 !important}
+.adventure-progress-heading h2,.adventure-progress-heading>strong{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.progress-track,.adventure-progress-track{background:#e8d5a0 !important;border:2px solid #c9a24a !important;border-radius:999px !important;box-shadow:inset 0 3px 6px rgba(90,58,20,.3) !important;overflow:hidden}
+.progress-track span,.adventure-progress-track span,.progress-segment.filled,.progress-segment.done{background:linear-gradient(180deg,#7bd64a,#2f9a2a) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45) !important}
+.adventure-trophy{color:var(--fl-g900) !important}
+.stat-icon,.stat-icon.green,.stat-icon.cream,.stat-icon.lavender{background:radial-gradient(circle at 35% 25%,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:50% !important;box-shadow:0 3px 0 #072216 !important}
+.stat-label{color:#9a6b1d !important}.stat-card strong{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+
+/* ===== Bedah kalimat ===== */
+.arabic-stage{background:linear-gradient(180deg,#fffdf2,#f7e8bd) !important;border:3px double var(--fl-gold) !important;border-radius:18px !important;box-shadow:inset 0 0 30px rgba(176,128,40,.18),0 4px 10px rgba(0,0,0,.2) !important}
+.arabic-stage:before,.arabic-stage:after{display:none !important}
+.arabic-sentence,.word-chip{color:#2a1c08 !important}
+.word-chip{background:linear-gradient(180deg,#fffaf0,#f2dfae) !important;border:2px solid #d9b45a !important;border-radius:16px !important;box-shadow:0 4px 0 #b8892c,0 8px 12px rgba(0,0,0,.2) !important;transition:transform .14s}
+.word-chip:hover{transform:translateY(-4px) scale(1.03)}
+.word-chip.selected{background:linear-gradient(180deg,#2b8a5a,#0f3d2b) !important;color:#fff3c4 !important;border-color:var(--fl-gold-hi) !important;box-shadow:0 4px 0 #072216,0 0 0 4px rgba(255,224,138,.5),0 0 26px rgba(255,224,138,.6) !important}
+.word-chip.word-correct{background:linear-gradient(180deg,#c9f0a8,#7bd64a) !important;border-color:#3f9a2a !important}
+.word-chip.word-wrong{background:linear-gradient(180deg,#ffd1c4,#ee8a76) !important;border-color:#c04a34 !important}
+.sentence-context,.hint-box,.next-question-help,.role-note,.application-helper,.topic-filter-note{background:#e9f3d0 !important;border:2px solid #9cc46a !important;border-radius:14px !important;color:#355018 !important;box-shadow:inset 0 0 14px rgba(120,160,60,.2) !important}
+.context-icon{background:var(--fl-g800) !important;color:#ffe9a6 !important}
+.analysis-symbol{background:radial-gradient(circle at 35% 25%,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:50% !important}
+.analysis-card h3{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.field>span{color:var(--fl-brown) !important;font-weight:800}.field>span b{background:var(--fl-g800) !important;color:#ffe9a6 !important;border-radius:8px}
+select,input,textarea{background:linear-gradient(180deg,#fffdf4,#f8ebc6) !important;border:2px solid #d9b45a !important;border-radius:12px !important;color:var(--fl-ink) !important;box-shadow:inset 0 2px 5px rgba(120,80,20,.18) !important}
+select:focus,input:focus,textarea:focus{outline:3px solid rgba(43,138,90,.45) !important;border-color:var(--fl-g600) !important}
+.word-pick{background:linear-gradient(180deg,#fffaf0,#f2dfae) !important;border:2px solid #d9b45a !important;border-radius:14px !important;box-shadow:0 3px 0 #b8892c !important}
+.word-pick.active{background:linear-gradient(180deg,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important}
+.active-word-banner{background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:14px !important}
+.feedback-box,.feedback-box.correct{border-radius:14px !important}
+.question-numbers button{border-radius:50% !important;border:2px solid #d9b45a !important;background:#fff3cf !important;color:var(--fl-g900) !important;font-weight:800}
+.question-numbers button.active,.question-numbers button.current{background:linear-gradient(180deg,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important}
+
+/* ===== Peta materi / dunia nahwu ===== */
+.world-map-canvas{background:linear-gradient(180deg,#bfe4f5 0%,#e8f4e0 55%,#9fd07a 100%) !important;border:3px solid var(--fl-gold) !important;border-radius:20px !important;box-shadow:inset 0 0 40px rgba(60,100,40,.25) !important}
+.world-map-canvas:before,.world-map-canvas:after{opacity:.5}
+.world-map-topline span{color:#7a5a24 !important}
+.world-house-node{background:var(--fl-panel) !important;border:2px solid var(--fl-gold) !important;border-radius:18px !important;box-shadow:var(--fl-panel-shadow) !important;color:var(--fl-ink) !important;transition:transform .18s}
+.world-house-node:hover{transform:translateY(-8px) scale(1.04) !important}
+.world-house-node strong{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.house-node-status{background:var(--fl-g800) !important;color:#ffe9a6 !important;border-radius:999px}
+.region-landmark-icon{background:radial-gradient(circle at 35% 25%,#fff0b8,#e2b04a) !important;color:#3b2a14 !important;border:3px solid #fff3c4 !important;box-shadow:0 5px 0 #8a5a10,0 10px 16px rgba(0,0,0,.3) !important}
+.back-world-button{background:linear-gradient(180deg,#fffbe9,#f1dca5) !important;border:2px solid var(--fl-gold) !important;color:var(--fl-g900) !important;border-radius:14px !important;font-weight:800;box-shadow:0 4px 0 #b8892c !important}
+.lesson-number,.study-lesson-number{background:radial-gradient(circle at 35% 25%,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:50% !important}
+.world-guide-card img{filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}
+
+/* ===== Modal, perayaan, lainnya ===== */
+.modal-backdrop,.celebration-backdrop{background:rgba(6,22,12,.7) !important;backdrop-filter:blur(4px)}
+.login-modal,.celebration-card{background:var(--fl-panel) !important;border:3px solid var(--fl-gold) !important;border-radius:26px !important;box-shadow:var(--fl-panel-shadow),0 30px 60px rgba(0,0,0,.5) !important;color:var(--fl-ink) !important}
+.celebration-card h2,.login-modal h2{font-family:var(--fl-serif);color:var(--fl-g900) !important}
+.celebration-mascot img{animation:fl-float 3s ease-in-out infinite}
+table th{background:var(--fl-g800) !important;color:#ffe9a6 !important}table td{border-color:#e0c680 !important}
+a{color:var(--fl-g700)}
+
+/* ===== Responsif ===== */
+@media(max-width:1000px){.welcome-hero.adventure-hero{grid-template-columns:1fr}.adventure-art{min-height:340px !important}.topbar{width:calc(100% - 24px)}}
+@media(max-width:760px){.sidebar{height:auto !important;flex-wrap:wrap;padding:8px 12px !important;border-radius:0 0 16px 16px}.nav-list{flex-basis:100%;order:3}.topbar{position:relative;top:0 !important;height:auto !important;min-height:48px;flex-wrap:wrap;padding:8px 12px !important}.page-content{padding:16px 12px 24px !important}.adventure-art img{left:6% !important;width:44% !important}}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* ===== Penyesuaian tambahan ===== */
+.guest-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px !important}
+.guest-banner strong,.guest-banner p,.guest-banner div{color:var(--fl-g900) !important;font-family:var(--fl-sans)}
+.guest-banner p{color:#6a5326 !important}
+.stats-grid .stat-card strong small{color:#6a5326 !important}
+.adventure-progress-main small,.adventure-trophy small{color:#7a5a24 !important}
+.adventure-trophy span{color:var(--fl-g700) !important}
+.learning-status,.learning-status span{color:#f6e7b8 !important}
+.section-heading .section-kicker{color:#7a5a24 !important}
+
+/* ===== Judul bagian di atas latar -> papan hijau-emas ===== */
+.page-content>.section-heading,.adventure-world-page .world-page-heading,.mini-games-page>.section-heading,.learning-status,.snakes-levels-heading{
+ background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;border:2px solid var(--fl-gold) !important;border-radius:18px !important;padding:12px 22px !important;
+ box-shadow:inset 0 0 0 2px rgba(255,224,138,.25),0 4px 0 #072216,0 12px 20px rgba(0,0,0,.35) !important}
+.page-content>.section-heading h2,.adventure-world-page .world-page-heading h2,.snakes-levels-heading h2{color:#ffe9a6 !important;text-shadow:0 2px 0 rgba(0,0,0,.45) !important}
+.page-content>.section-heading .section-kicker,.adventure-world-page .section-kicker,.snakes-levels-heading .section-kicker{color:#e9cf86 !important}
+.adventure-world-page .world-page-heading p,.adventure-world-page .world-page-heading div,.page-content>.section-heading p{color:#f6e7b8 !important}
+.page-content>.section-heading .text-button{color:#ffe9a6 !important}
+.learning-status{display:inline-flex;margin:10px 0;padding:8px 18px !important;border-radius:999px !important}
+.learning-status,.learning-status *{color:#f6e7b8 !important}
+.world-page-heading .library-count,.world-page-heading>div:last-child{background:#fff3cf !important;color:var(--fl-g900) !important;border-radius:14px}
+.world-page-heading strong,.world-page-heading small{color:var(--fl-g900) !important}
+
+/* ===== Latihan: detail ===== */
+.source-tag,.source-tag *,.topic-tag,.topic-tag{color:#ffe9a6 !important}
+.source-dot{background:#ffe08a !important}
+.active-word-banner span,.active-word-banner strong,.active-word-banner div{color:#ffe9a6 !important}
+.word-index-badge{background:#fff3cf !important;color:var(--fl-g900) !important;border:2px solid var(--fl-gold) !important}
+.review-nav{padding:10px 16px !important}.review-nav,.review-nav *{color:var(--fl-g900)}
+.review-nav .button-secondary{color:var(--fl-g900) !important}
+.progress-segment{background:#e8d5a0 !important}
+.analysis-footnote,.analysis-footnote *{color:#7a5a24 !important}
+
+/* ===== Peta materi ===== */
+.world-map-shell{padding:0 !important;overflow:hidden}
+.world-map-topline{background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;border:0 !important}
+.world-map-topline span{color:#ffe9a6 !important;font-weight:800;letter-spacing:2px}
+.world-map-footer{background:#f6e6b8 !important;color:#6a4a14 !important}.world-map-footer span{color:#6a4a14 !important}
+.world-map-canvas{background:radial-gradient(ellipse at 50% 0%,#bfe6f7 0%,#d6efc0 30%,#8fcb5a 100%) !important;border:0 !important;border-radius:0 !important}
+.world-map-canvas:before,.world-map-canvas:after{display:none !important}
+.world-map-route{filter:saturate(2.4) hue-rotate(-18deg)}
+.map-rock{filter:sepia(.6) saturate(1.6)}
+.map-tree{filter:drop-shadow(0 4px 3px rgba(20,50,20,.35)) saturate(2) !important}
+.world-house-node small,.house-node-progress{color:#6a5326 !important}
+.house-node-progress{background:#e9f3d0 !important;border-radius:999px}
+.world-guide-card{align-items:center}.world-guide-card strong{color:var(--fl-g900) !important;font-family:var(--fl-serif)}.world-guide-card p{color:#6a5326 !important}
+.world-map-legend span{color:#ffe9a6 !important}
+.house-detail-hero,.study-lesson-card{color:var(--fl-ink) !important}
+.study-lesson-card strong,.house-detail-hero h2,.house-detail-hero h1{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.study-lesson-card p,.house-detail-hero p,.study-lesson-card small{color:#6a5326 !important}
+
+/* ===== Ular Tangga ===== */
+.snakes-hero,.snakes-setup-card,.snakes-rules,.snakes-game-shell,.snakes-game-toolbar,.snakes-question-panel,.snakes-side-panel,.snakes-dice-panel,.snakes-winner-card,.snakes-level-grid>*,.snakes-game-note,.snakes-board-footer,.snakes-turn-indicator,.snakes-score-list,.snakes-player-name-grid>*{
+ background:var(--fl-panel) !important;border:2px solid var(--fl-gold) !important;border-radius:20px !important;box-shadow:var(--fl-panel-shadow) !important;color:var(--fl-ink) !important}
+.snakes-hero{overflow:hidden}
+.snakes-hero h1,.snakes-hero h2,.snakes-setup-card h2,.snakes-rules h3,.snakes-question-panel h3,.snakes-side-panel h3,.snakes-winner-card h2,.snakes-level-grid strong,.snakes-player-name{font-family:var(--fl-serif) !important;color:var(--fl-g900) !important}
+.snakes-hero p,.snakes-setup-copy p,.snakes-rules li,.snakes-rules p,.snakes-level-grid small,.snakes-level-grid span:not(.snakes-level-number),.snakes-question-translation,.snakes-game-note{color:#6a5326 !important}
+.snakes-hero-tags span{background:#1f7048 !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:999px;font-weight:800}
+.snakes-level-number{background:radial-gradient(circle at 35% 25%,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important;border:2px solid var(--fl-gold) !important;border-radius:50% !important}
+.snakes-roll-button,.snakes-start-button{background:linear-gradient(180deg,#2b8a5a,#0f3d2b) !important;color:#fff0bf !important;border:2px solid var(--fl-gold) !important;border-radius:14px !important;font-family:var(--fl-serif);font-weight:700;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 4px 0 #072216,0 10px 18px rgba(0,0,0,.35) !important}
+.snakes-roll-button:hover,.snakes-start-button:hover{transform:translateY(-3px)}
+.snakes-board-wrap{background:linear-gradient(145deg,#8a5a2a,#5a3a14) !important;border:4px solid #d9b45a !important;border-radius:22px !important;box-shadow:inset 0 0 0 3px #3b2412,0 18px 30px rgba(0,0,0,.45) !important;padding:14px !important}
+.snakes-answer-options button,.snakes-answer-options>*{background:linear-gradient(180deg,#fffbe9,#f1dca5) !important;border:2px solid var(--fl-gold) !important;border-radius:14px !important;color:var(--fl-g900) !important;font-weight:800;box-shadow:0 3px 0 #b8892c !important}
+.snakes-answer-options button:hover{transform:translateY(-3px);background:linear-gradient(180deg,#d9f2b8,#a9de72) !important}
+.snakes-question-sentence,.snakes-question-token{color:#2a1c08 !important}
+.snakes-question-sentence{background:linear-gradient(180deg,#fffdf2,#f7e8bd) !important;border:3px double var(--fl-gold) !important;border-radius:16px !important}
+.snakes-hero-die,.snakes-hero-ladder,.snakes-hero-snake{filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.snakes-player-total,.snakes-turn-indicator strong{color:var(--fl-g900) !important}
+.snakes-toolbar-actions .button-secondary,.mini-games-page .button-secondary{color:var(--fl-g900) !important}
+.mini-games-page .section-kicker,.snakes-page .section-kicker{color:#9a6b1d !important}
+
+/* ===== Kontak & Jadi Guru & lainnya ===== */
+.contact-email-card strong,.teacher-status-card strong,.contact-intro h2{color:var(--fl-g900) !important;font-family:var(--fl-serif)}
+.contact-email-card small,.contact-email-card span,.teacher-status-card p{color:#6a5326 !important}
+.contact-email-icon{background:radial-gradient(circle at 35% 25%,#2b8a5a,#0f3d2b) !important;color:#ffe9a6 !important;border-radius:50% !important;border:2px solid var(--fl-gold) !important}
+.notice{padding:12px 16px !important}
+.main-footer span,.main-footer p,.footer-version{color:#6b4d1c !important}
+
+/* ===== Perbaikan lanjutan ===== */
+.topbar{position:relative !important;top:0 !important}
+.world-map-route{filter:sepia(.9) hue-rotate(42deg) saturate(2.6) brightness(.93) !important}
+.snakes-levels-heading,.snakes-levels-heading *{color:#ffe9a6 !important}
+.snakes-levels-heading .section-kicker{color:#e9cf86 !important}
+.sentence-card .source-tag,.sentence-card .topic-tag{background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;color:#ffe9a6 !important}
+.sentence-card .source-tag *{color:#ffe9a6 !important}
+.active-word-banner .word-index-badge{background:#fff3cf !important;color:var(--fl-g900) !important;font-weight:800}
+.card-topline span{color:#7a5a24}
+.world-map-legend{background:linear-gradient(180deg,#1f7048,#0f3d2b) !important;border:2px solid var(--fl-gold) !important;border-radius:999px !important;padding:8px 18px !important;display:flex;flex-wrap:wrap;gap:16px;width:fit-content}
+.world-map-legend span{color:#ffe9a6 !important;font-size:12px !important;font-weight:700}

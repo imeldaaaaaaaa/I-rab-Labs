@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import './creative-sky.css';
 import './lufi-depth.css';
+import './fantasy-library.css';
 
 export const metadata: Metadata = {
   title: "I‘rab Labs — Ruang Belajar Nahwu",
