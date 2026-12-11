@@ -259,3 +259,31 @@ a{color:var(--fl-g700)}
 .snakes-tile-start,.snakes-tile-finish{position:absolute !important;top:3px !important;left:3px !important;bottom:auto !important;right:auto !important}
 .snakes-board-legend{background:linear-gradient(180deg,#1f7048,#0f3d2b);border:2px solid var(--fl-gold);border-radius:999px;padding:6px 16px;width:fit-content;gap:14px;display:flex}
 .snakes-board-legend span{color:#ffe9a6 !important;font-size:12px !important;font-weight:700}
+
+/* ===== Peta Materi realistis: pulau melayang ===== */
+@media(min-width:761px){
+ .world-map-shell{background:linear-gradient(180deg,#e9d29b,#c9a24a) !important;padding:10px !important;border:3px solid #8a5a10 !important;border-radius:22px !important;box-shadow:inset 0 0 0 2px #fff0b8,0 18px 34px rgba(0,0,0,.45) !important}
+ .world-map-topline{border-radius:12px 12px 0 0 !important}
+ .world-map-canvas{background:url('/world-map.svg') center/100% 100% no-repeat !important;border:3px solid #7a4e12 !important;border-radius:0 !important;box-shadow:inset 0 0 70px rgba(80,45,5,.45) !important;aspect-ratio:1100/700 !important}
+ .world-map-canvas:after{display:block !important;content:"";position:absolute;inset:0;left:0;right:0;bottom:0;height:auto;border-radius:0;filter:none;background:radial-gradient(ellipse at 50% 50%,transparent 62%,rgba(90,50,8,.35) 100%);pointer-events:none;z-index:6}
+ .world-map-footer{border-radius:0 0 12px 12px !important}
+ .world-map-route,.map-deco,.map-rock,.map-tree{display:none !important}
+ .world-house-node{background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;width:22% !important;min-height:0 !important;padding:0 !important;gap:0 !important;translate:-50% -50%;transform:none !important;z-index:4;cursor:pointer}
+ .world-house-node:before{content:"";display:block;width:100%;aspect-ratio:300/260;background:var(--island) center/contain no-repeat;filter:drop-shadow(0 20px 14px rgba(20,45,25,.4));animation:fl-island 6s ease-in-out infinite;transition:transform .25s,filter .25s}
+ .world-house-node.region-1{--island:url('/island-1.svg')}.world-house-node.region-2{--island:url('/island-2.svg');}.world-house-node.region-3{--island:url('/island-3.svg')}.world-house-node.region-4{--island:url('/island-4.svg')}.world-house-node.region-5{--island:url('/island-5.svg')}
+ .world-house-node.region-2:before{animation-delay:-1.2s}.world-house-node.region-3:before{animation-delay:-2.4s}.world-house-node.region-4:before{animation-delay:-3.6s}.world-house-node.region-5:before{animation-delay:-4.8s}
+ .world-house-node:hover{transform:none !important}
+ .world-house-node:hover:before,.world-house-node:focus-visible:before{transform:translateY(-12px) scale(1.07);filter:drop-shadow(0 26px 18px rgba(20,45,25,.5)) drop-shadow(0 0 16px rgba(255,224,138,.85))}
+ .world-house-node .region-landmark-icon{position:absolute !important;top:6%;left:8%;width:40px !important;height:40px !important;border-radius:50% !important;font-size:15px !important;z-index:3}
+ .world-house-node .house-node-status{position:absolute;top:8%;right:6%;z-index:3;font-size:9px;padding:3px 8px;box-shadow:0 2px 0 #072216}
+ .node-plate{display:flex;flex-direction:column;align-items:center;margin-top:-14px;padding:7px 14px 8px;background:linear-gradient(180deg,#fff8e3,#f2dca0);border:2px solid var(--fl-gold);border-radius:14px;box-shadow:inset 0 0 0 2px #fff4cc,0 4px 0 #b8892c,0 10px 16px rgba(0,0,0,.35);position:relative;z-index:2;min-width:70%}
+ .node-plate strong{font-size:15px}.node-plate small{font-size:11.5px;line-height:1.25;text-align:center}
+ .node-plate .house-node-progress{margin-top:3px;font-size:10px;padding:2px 9px}
+ .world-house-node.house-locked{filter:grayscale(.8) brightness(.9);opacity:.85}
+}
+@media(max-width:760px){.node-plate{display:contents}}
+@media(min-width:761px){
+ .world-map-canvas{aspect-ratio:1100/610 !important}
+ .world-house-node{width:19% !important}
+ .node-plate strong{font-size:14px}.node-plate small{font-size:11px}
+}

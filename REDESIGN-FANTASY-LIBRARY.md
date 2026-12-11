@@ -13,6 +13,11 @@ Tema visual baru mengikuti mockup: perpustakaan fantasi, panel perkamen, papan h
 - Menu **Beranda** baru: hero, progres, penjelasan bahwa tanpa login progres tidak tersimpan di akun, dan pintasan. Halaman lain tidak lagi menampilkan hero di atasnya.
 - Setiap pindah menu/bab/submateri/soal, halaman otomatis scroll ke atas; saat permainan dimulai, layar langsung ke papan.
 
+## Revisi 3
+- Peta Materi dibuat seperti peta dunia fantasi: lima pulau melayang dengan bangunan berbeda tiap bab (istana pasir, masjid kubah biru, istana emas, pergola wisteria, observatorium), jalur titik-titik emas, awan, kompas, dan plakat nama. Tombol bab tetap sama fungsinya (`public/island-1..5.svg`, `public/world-map.svg`).
+- `app/page.tsx`: hanya membungkus teks kartu bab dalam `<span className="node-plate">`.
+- Di layar HP (<760px) peta tetap berupa daftar bab agar mudah ditekan.
+
 ## Tidak berubah
 Materi, soal, kunci jawaban, alur masuk/login, API, database, dan logika progres (`data/`, `lib/`, `app/api/`). `app/page.tsx` hanya ditambah menu Beranda, catatan login, dan scroll otomatis..
 

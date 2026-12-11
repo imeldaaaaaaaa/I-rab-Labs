@@ -378,7 +378,7 @@ export default function Home(){
         return <button key={g.title} className={`world-house-node region-${i+1} ${houseComplete?'house-complete':''} ${!houseUnlocked?'house-locked':''} ${isCurrent?'house-current':''}`} style={mapHousePositions[i]} onClick={()=>{setSelectedMaterialIndex(null);setSelectedRegion(i);}} aria-label={`Buka ${studyChapters[i].title}, ${mastered} submateri tersedia`}>
          <span className="house-node-status">{houseComplete?'✓':!houseUnlocked?'–':isCurrent?'•':'○'} {status}</span>
          <span className={`region-landmark-icon landmark-${i+1}`} aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
-         <strong>Bab {i+1}</strong><small>{g.title}</small><span className="house-node-progress">{mastered} submateri</span>
+         <span className="node-plate"><strong>Bab {i+1}</strong><small>{g.title}</small><span className="house-node-progress">{mastered} submateri</span></span>
         </button>;
        })}
       </div>
